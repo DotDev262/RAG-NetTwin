@@ -204,7 +204,71 @@ class BatfishValidator(NetworkValidator):
                 if not is_juniper and "set protocols" in config_text.lower():
                     is_juniper = True
 
-                header = "#\n" if is_juniper else "!\n"
+                # FRR / Cumulus detection
+                is_frr = (
+                    "frr" in safe_hostname.lower()
+                    or "frr defaults" in config_text.lower()
+                    or "frr version" in config_text.lower()
+                    or (
+                        any("eth" in line.lower() or "enp" in line.lower() for line in config_text.splitlines())
+                        and ("router ospf" in config_text.lower() or "router bgp" in config_text.lower())
+                    )
+                )
+
+                if is_frr:
+                    # Translate FRR vtysh syntax into Batfish-compatible Cisco representation
+                    import ipaddress
+                    norm_lines = ["!", f"hostname {safe_hostname.split('.')[0]}", "!"]
+                    for line in config_text.splitlines():
+                        l = line.strip()
+                        if not l or l.startswith("!") or l.startswith("#") or "frr" in l or "vtysh" in l:
+                            continue
+                        if l.startswith("interface eth"):
+                            idx = l.split("eth")[-1]
+                            norm_lines.append(f"interface GigabitEthernet0/{idx}")
+                        elif l.startswith("ip address ") and "/" in l:
+                            parts = l.split()
+                            try:
+                                iface = ipaddress.ip_interface(parts[2])
+                                norm_lines.append(f" ip address {iface.ip} {iface.netmask}")
+                            except Exception:
+                                norm_lines.append(l)
+                        elif l == "router ospf":
+                            norm_lines.append("router ospf 1")
+                        elif l.startswith("ip ospf area "):
+                            area = l.split()[-1]
+                            norm_lines.append(f" ip ospf 1 area {area}")
+                        elif l.startswith("ip ospf message-digest-key "):
+                            norm_lines.append(f" {l}")
+                        elif l.startswith("ospf router-id "):
+                            norm_lines.append(f" router-id {l.split()[-1]}")
+                        elif l.startswith("network ") and "/" in l and "area" in l:
+                            parts = l.split()
+                            try:
+                                net = ipaddress.ip_network(parts[1])
+                                wildcard = ipaddress.IPv4Address(int(net.hostmask))
+                                area = parts[3]
+                                norm_lines.append(f" network {net.network_address} {wildcard} area {area}")
+                            except Exception:
+                                norm_lines.append(l)
+                        elif "prefix-list in " in l:
+                            # Translate 'neighbor X prefix-list in Y' -> 'neighbor X prefix-list Y in'
+                            p = l.split("prefix-list in ")
+                            norm_lines.append(f"{p[0]}prefix-list {p[1].strip()} in")
+                        elif "prefix-list out " in l:
+                            # Translate 'neighbor X prefix-list out Y' -> 'neighbor X prefix-list Y out'
+                            p = l.split("prefix-list out ")
+                            norm_lines.append(f"{p[0]}prefix-list {p[1].strip()} out")
+                        else:
+                            norm_lines.append(l)
+                    norm_lines.append("end\n")
+                    config_text = "\n".join(norm_lines)
+                    header = "!\n"
+                elif is_juniper:
+                    header = "#\n"
+                else:
+                    header = "!\n"
+
                 # Ensure the header is the VERY first thing in the file
                 clean_lines = [
                     line for line in config_text.splitlines() if line.strip()
@@ -213,7 +277,7 @@ class BatfishValidator(NetworkValidator):
                 if not clean_lines:
                     config_text = header
                 else:
-                    # Cisco Stabilization: Add 'end' if missing and not Juniper
+                    # Stabilization: Add 'end' if missing and not Juniper
                     if not is_juniper and clean_lines[-1].strip().lower() != "end":
                         clean_lines.append("end")
 
@@ -228,6 +292,8 @@ class BatfishValidator(NetworkValidator):
 
                 if is_juniper:
                     safe_hostname = safe_hostname.replace(".cfg", "") + ".conf"
+                elif is_frr:
+                    safe_hostname = safe_hostname.replace(".cfg", "").replace(".conf", "") + ".cfg"
                 elif not safe_hostname.endswith(".cfg"):
                     safe_hostname += ".cfg"
 

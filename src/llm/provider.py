@@ -186,7 +186,7 @@ class RotatingChatGroq(BaseChatModel):
             seed=seed,
             rotator=rotator,
             **kwargs,
-        )  # type: ignore
+        )
         self._rebuild_client()
 
     @property
@@ -282,7 +282,7 @@ class LLMProvider:
         Returns a DSPy-compatible language model (Recommendation 3).
         Uses universal dspy.LM interface for maximum compatibility.
         """
-        import dspy  # type: ignore
+        import dspy
 
         from src.config import settings
 

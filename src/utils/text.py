@@ -168,6 +168,10 @@ def clean_cli_prose(text: str) -> str:
         if not line or line.startswith("#"):
             continue
 
+        # Filter out Linux bash network commands when purifying router CLI configs
+        if re.match(r"^(ip\s+(addr|link|route\s+add|rule)|vtysh|sudo|systemctl|bash|sh)\b", line, re.IGNORECASE):
+            continue
+
         if line in ("*", "-", "|", "---", "***"):
             continue
 

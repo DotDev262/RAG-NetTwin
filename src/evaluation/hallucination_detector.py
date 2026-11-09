@@ -24,6 +24,7 @@ Typical Usage:
     print(report.suspicious_commands)  # ['<YOUR_IP>']
 """
 
+import ipaddress
 import re
 from typing import Any
 
@@ -431,8 +432,20 @@ class HallucinationDetector:
             "10.0.0.1",
             "10.0.0.2",
             "10.0.0.3",
+            "10.0.1.0",
             "10.0.1.1",
+            "10.0.1.2",
+            "10.0.1.3",
+            "10.0.2.0",
             "10.0.2.1",
+            "10.0.2.2",
+            "10.0.2.3",
+            "10.1.1.0",
+            "10.1.1.1",
+            "10.1.1.2",
+            "10.2.2.0",
+            "10.2.2.1",
+            "10.2.2.2",
             "192.0.2.1",
             "192.0.2.2",
             "192.0.2.5",
@@ -963,6 +976,27 @@ class HallucinationDetector:
             "max-suppress-time",
             "med",
             "metric-out",
+            "as-path-prepend",
+            "as-path",
+            "repeat",
+            "dead-peer-detection",
+            "threshold",
+            "pre-shared-key",
+            "ascii-text",
+            "local-identity",
+            "remote-identity",
+            "message-digest-key",
+            "routing-instances",
+            "virtual-router",
+            "instance-import",
+            "forward-protocol",
+            "nd",
+            "local-as",
+            "add",
+            "local-preference",
+            "policy-statement",
+            "export-to-frr",
+            "reject",
         ]
         LEAF_VERBS = [
             "description",
@@ -1111,15 +1145,16 @@ class HallucinationDetector:
                 # Handle interfaces with hyphens (e.g., fe-1/2/0.6)
                 is_interface = re.match(r"^[a-zA-Z-]+[0-9/.]+$", word) is not None
 
-                # 2. User-defined IDs: e.g., CORE-SW-01, PL_SEVEN, discard_icmp, Record1, ExportTest
-                # Flag as user ID if it has a separator (-_.), is upper case, contains a digit, or is TitleCase
+                # 2. User-defined IDs: e.g., CORE-SW-01, PL_SEVEN, discard_icmp, Record1, ExportTest, "SecretKey"
+                # Strip wrapping quotes if string was quoted
+                clean_word = word.strip("\"'")
                 has_separator = any(c in word for c in "-_.")
-                is_upper = word.isupper() and len(word) > 3
+                is_upper = clean_word.isupper() and len(clean_word) > 3
                 has_digit = any(c.isdigit() for c in word)
                 is_title_case = (
-                    len(word) > 1
-                    and word[0].isupper()
-                    and any(c.islower() for c in word)
+                    len(clean_word) > 1
+                    and clean_word[0].isupper()
+                    and any(c.islower() for c in clean_word)
                 )
 
                 is_user_id = (

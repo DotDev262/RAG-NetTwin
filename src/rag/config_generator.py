@@ -610,7 +610,8 @@ class ConfigGenerator:
                     "FORBIDDEN: 'no' commands; global 'ip address' or 'service-policy'; using word 'Unknown'.\n"
                     "VENDOR SPECIFICS:\n"
                     "- Cisco IOS-XE: interface config requires 'interface <name>'. OSPF: 'router ospf <id>' or 'ip ospf <id> area <area>'. BGP: 'neighbor <ip> remote-as <asn>'.\n"
-                    "- Juniper/VyOS: 'set interfaces ...', 'set protocols ospf area <area> ...', 'set protocols bgp ...'.\n"
+                    "- Juniper JunOS: 'set interfaces ...', 'set protocols ospf area <area> ...', 'set protocols bgp ...'.\n"
+                    "- FRRouting (FRR): Output PURE vtysh Cisco-like configuration commands ONLY. NEVER output VyOS commands (NO 'set interfaces', NO 'set protocols'). NEVER bash commands (NO 'ip addr add', NO 'vtysh -c'). FRR vtysh syntax MUST BE: 'interface <ethX>', 'ip address <CIDR>', 'router ospf' -> 'router-id <id>', 'network <CIDR> area <area>', 'router bgp <asn>' -> 'neighbor <ip> remote-as <asn>'.\n"
                     "{coordination_prompt}",
                 ),
                 (

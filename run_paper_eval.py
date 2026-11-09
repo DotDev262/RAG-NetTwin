@@ -65,10 +65,12 @@ class PaperQualityEvaluator:
         token_counter: TokenCounter | None = None,
         evaluation_mode: str = "strict",
         limit: int | None = None,
+        start_idx: int = 0,
         parallel: bool = False,
     ):
         self.console = Console()
         self.limit = limit
+        self.start_idx = start_idx
         self.parallel = parallel
         self.parser = parser or IntentParser()
         self.generator = generator or ConfigGenerator()
@@ -108,7 +110,7 @@ class PaperQualityEvaluator:
     def get_intent_key(self, intent) -> str:
         return intent.original_text if hasattr(intent, "original_text") else str(intent)
 
-    def get_test_intents(self, limit: int | None = None) -> list[str]:
+    def get_test_intents(self, limit: int | None = None, start_idx: int | None = None) -> list[str]:
         intents = [
             "Configure OSPF area 0 on Gig1/0/1 with IP 10.10.10.1/24",
             "Set up BGP with neighbor 192.168.50.1 remote-as 65000 on Cisco",
@@ -176,8 +178,23 @@ class PaperQualityEvaluator:
             "Configure BGP route flap damping on Cisco peering with Juniper AS 65002, setting half-life 15 minutes, reuse threshold 750, and suppress threshold 2000",
             "Configure BGP session between Cisco AS 65001 and Juniper AS 65002 with strict inbound prefix-list on Juniper permitting only 192.168.0.0/16 and more specifics up to /24",
             "Configure shared GigabitEthernet link between Cisco and Juniper with MTU 9000 for jumbo frame transport on subnet 10.200.1.0/30 and enable OSPF Area 0 without MTU mismatch ignore",
+            # FRRouting (FRR) Open-Source Linux Scenarios & Tri-Vendor Heterogeneity
+            "Configure FRRouting (FRR) Linux router interface eth0 with IP 10.50.1.1/24 and enable OSPF Area 0 with router-id 10.50.1.1",
+            "Configure BGP on FRRouting (FRR) Linux router in AS 65003 peering with neighbor 10.50.1.2 in AS 65001 advertising network 172.16.50.0/24",
+            "Configure FRRouting (FRR) OSPF Area 0 on eth1 with MD5 authentication key-id 1 and password FRRPass123",
+            "Configure route-map RM_PREPEND on FRRouting (FRR) to match IP prefix-list PL_LOCAL and set as-path prepend 65003 65003 for outbound BGP advertisements",
+            "Configure static default route on FRRouting (FRR) via gateway 10.50.1.254 and redistribute static routes into OSPF process with metric 20",
+            # Tri-Vendor Heterogeneous Topology (Cisco IOS-XE <-> FRRouting <-> Juniper JunOS)
+            "Set up tri-vendor OSPF Area 0 backbone interconnecting Cisco (10.100.1.1/30), FRRouting Linux (10.100.1.2/30 on eth0, 10.100.2.1/30 on eth1), and Juniper (10.100.2.2/30) with uniform hello-interval 10 and dead-interval 40",
+            "Configure tri-vendor BGP peering mesh where Cisco (AS 65001) peers with FRRouting (AS 65003) on 10.1.1.0/30 and FRRouting peers with Juniper (AS 65002) on 10.2.2.0/30, with FRRouting acting as transit AS advertising AS-Path",
+            "Configure tri-vendor route redistribution where Cisco redistributes OSPF into BGP AS 65001, FRRouting exchanges BGP routes with Cisco and Juniper, and Juniper imports prefixes into routing-instance RI_CORE",
+            "Configure cross-vendor BFD-protected BGP session between FRRouting Linux (AS 65003, IP 10.30.1.1) and Cisco (AS 65001, IP 10.30.1.2) with min-rx 300, min-tx 300",
+            "Configure tri-vendor prefix-list security filtering where Juniper advertises 192.168.0.0/16 to FRRouting, and FRRouting filters inbound prefixes using prefix-list PERMIT_PREFIX before re-advertising to Cisco AS 65001",
         ]
+        start = start_idx if start_idx is not None else getattr(self, "start_idx", 0)
         lim = limit if limit is not None else self.limit
+        if start > 0:
+            intents = intents[start:]
         if lim is not None and lim > 0:
             return intents[:lim]
         return intents
@@ -1500,10 +1517,16 @@ if __name__ == "__main__":
         help="Run evaluation using an asynchronous multi-stage pipelined queue (Stage 1 Synthesis -> Stage 2 Batfish/CFR -> Stage 3 GNS3)",
     )
     parser.add_argument(
+        "--start",
+        type=int,
+        default=0,
+        help="0-based starting index for intent evaluation (e.g. --start 65 to evaluate only FRR & Tri-Vendor)",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
-        default=1,
-        help="Limit number of test prompts/scenarios to evaluate (default: 1)",
+        default=None,
+        help="Number of test prompts/scenarios to evaluate (default: all from start)",
     )
     args = parser.parse_args()
 
@@ -1581,6 +1604,7 @@ if __name__ == "__main__":
                 interactive=args.interactive,
                 evaluation_mode=args.evaluation_mode,
                 limit=args.limit,
+                start_idx=args.start,
                 parallel=args.parallel,
             )
             evaluator.run_full_eval(retrieval_mode=mode)
@@ -1593,6 +1617,7 @@ if __name__ == "__main__":
             interactive=args.interactive,
             evaluation_mode=args.evaluation_mode,
             limit=args.limit,
+            start_idx=args.start,
             parallel=args.parallel,
         )
         evaluator.run_full_eval()

@@ -10,10 +10,10 @@ class DeviceIntent(BaseModel):
         default="Device",
     )
     vendor: str | None = Field(
-        description="Device vendor, e.g., cisco, juniper", default=None
+        description="Device vendor, e.g., cisco, juniper, frr", default=None
     )
     os_type: str | None = Field(
-        description="Operating system type, e.g., ios-xe, junos", default=None
+        description="Operating system type, e.g., ios-xe, junos, linux-frr", default=None
     )
     os_version: str | None = Field(
         description="OS version, e.g., 17.6, 21.4", default=None

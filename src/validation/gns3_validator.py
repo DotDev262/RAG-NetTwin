@@ -126,12 +126,21 @@ class AsyncTelnet:
     async def read_very_eager(self) -> bytes:
         if not self.reader:
             return b""
-        try:
-            return await asyncio.wait_for(self.reader.read(4096), timeout=0.01)
-        except asyncio.TimeoutError:
-            return b""
-        except Exception:
-            return b""
+        async with self._lock:
+            # First drain whatever was already buffered
+            buffered = bytes(self.buffer)
+            self.buffer.clear()
+            # Then drain pending bytes from the socket
+            chunks = [buffered] if buffered else []
+            while True:
+                try:
+                    chunk = await asyncio.wait_for(self.reader.read(4096), timeout=0.05)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                except (asyncio.TimeoutError, Exception):
+                    break
+            return b"".join(chunks)
 
     async def expect(
         self, list_of_bytes: List[bytes], timeout: float = 10.0
@@ -810,7 +819,7 @@ class GNS3Validator(NetworkValidator):
                             b"login:",
                             b"user:",
                             rb"initial configuration dialog\? \[yes/no\]:",
-                            b"$",
+                            rb"[\r\n][a-zA-Z0-9_\-\.]+[\$#] ?",
                         ],
                         timeout=5,
                     )
@@ -822,7 +831,7 @@ class GNS3Validator(NetworkValidator):
                         await tn.write(b"no\r\n")
                         await asyncio.sleep(1)
                         await tn.write(b"\r\n")
-                    elif idx != -1:
+                    elif idx != -1 and len(text) > 0:
                         logger.info(f"Node {node_name} is READY (detected prompt)")
                         await tn.close()
                         return True
@@ -973,6 +982,17 @@ class GNS3Validator(NetworkValidator):
             ]
 
             vendor = (vendor or "cisco").lower()
+
+            if vendor in ("frr", "linux"):
+                # FRR: search for docker or qemu appliance
+                frr_keywords = ["frr", "frrouting", "cumulus", "linux"]
+                for tmpl in console_templates:
+                    if any(k in tmpl["name"].lower() for k in frr_keywords):
+                        return tmpl
+                # Fall back to router/generic
+                for tmpl in console_templates:
+                    if tmpl.get("template_type") in ("docker", "qemu"):
+                        return tmpl
 
             if vendor == "juniper":
                 # Juniper: prefer qemu vSRX; fall back to any qemu
@@ -1172,8 +1192,33 @@ class GNS3Validator(NetworkValidator):
             await tn.write(b"\r\n")
             await asyncio.sleep(1)
 
+            # Drain all initial telnet buffer (boot banner, login output, kernel logs)
+            await tn.write(b"\r\n")
+            await asyncio.sleep(1)
+            try:
+                await tn.read_very_eager()
+            except Exception:
+                pass
+
             # Vendor-specific navigation
-            if vendor in ("juniper", "vyos"):
+            if vendor in ("frr", "linux"):
+                # Aggressively drain lingering boot/kernel logs
+                await tn.read_very_eager()
+                # First ensure any pending sub-mode is exited
+                await tn.write(b"end\r\n")
+                await asyncio.sleep(0.5)
+                # Enter vtysh if we are in bash shell
+                await tn.write(b"vtysh\r\n")
+                await asyncio.sleep(0.5)
+                await tn.write(b"end\r\n")
+                await asyncio.sleep(0.5)
+                # Drain any previous output
+                await tn.read_very_eager()
+                # Now at frr# prompt, enter configuration mode
+                await tn.write(b"configure terminal\r\n")
+                await tn.expect([rb"\(config[^\)]*\)#", b"frr(config)#", b"#"], timeout=10)
+                await tn.read_very_eager()
+            elif vendor in ("juniper", "vyos"):
                 # Check if we are at login, shell, or CLI
                 idx, match, text = await tn.expect([b">", b"#", b"%", b"login:", b"$"], timeout=5)
                 if idx == 3:  # at login:
@@ -1205,7 +1250,7 @@ class GNS3Validator(NetworkValidator):
                     await tn.expect([rb"\(config\)#", b"#"], timeout=10)
 
             # Flush telnet buffer before entering command loop to discard stale prompts
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(1.0)
             try:
                 await tn.read_very_eager()
             except Exception:
@@ -1220,13 +1265,22 @@ class GNS3Validator(NetworkValidator):
                 if cmd.lower() in ["configure terminal", "config t", "enable"]:
                     continue
 
+                if vendor in ("frr", "linux") and cmd.lower() == "exit":
+                    # An 'exit' inside an interface sub-mode in vtysh returns to (config)#.
+                    # Send exit and consume prompt, without treating as a rejectable config statement
+                    await tn.write(b"exit\r\n")
+                    await tn.expect([rb"\(config[^\)]*\)#", b"frr#", b"#"], timeout=5)
+                    continue
+
                 stats["total"] += 1
                 await tn.write(cmd.encode("ascii") + b"\r\n")
 
                 # Check for errors after each command
-                idx, match, text = await tn.expect(
-                    [rb"\(config\)#", b"#", b">"], timeout=10
-                )
+                idx_pat = [rb"\(config[^\)]*\)#", b"frr#", b"#", b">"]
+                if vendor in ("frr", "linux"):
+                    idx_pat = [rb"\(config[^\)]*\)#", b"frr#", b"#"]
+
+                idx, match, text = await tn.expect(idx_pat, timeout=10)
                 output = text.decode("ascii", errors="ignore")
 
                 accepted = not any(

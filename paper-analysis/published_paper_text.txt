@@ -1,0 +1,1864 @@
+=== PAGE 1 ===
+Results in Engineering  
+RAG-NetTwin: A Hallucination-Mitigated Framework for
+ 
+Heterogeneous Intent-Based Networking via Graph-Augmented
+ 
+Retrieval and Digital Twin
+--Manuscript Draft--
+ 
+Manuscript Number: RINENG-D-26-13439R1
+Full Title: RAG-NetTwin: A Hallucination-Mitigated Framework for
+Heterogeneous Intent-Based Networking via Graph-Augmented
+Retrieval and Digital Twin
+Short Title: RAG-NetTwin
+Article Type: Research paper
+Section/Category: Computers
+Keywords: GraphRAG;  Intent-Based Networking;  LLM Hallucination;  Multi-Tier Validation;
+Network Automation
+Corresponding Author: Suthir Sriram
+Amrita Vishwa Vidyapeetham - Chennai Campus
+Chennai, INDIA
+Corresponding Author Secondary
+Information:
+Corresponding Author's Institution: Amrita Vishwa Vidyapeetham - Chennai Campus
+Corresponding Author's Secondary
+Institution:
+First Author: Suthir Sriram
+First Author Secondary Information:
+Order of Authors: Suthir Sriram
+Nivethitha Vijayaraj
+Aryan Madhusudhanan
+Srivishnu T
+Gaurav Choudhary
+Order of Authors Secondary Information:
+Abstract: Intent Based Networking (IBN) using LLMs promises to automate high-level
+operational intent and translate it into vendor-specific Command Line Interfaces (CLI)
+configurations. But deploying Large Language Models (LLMs) into mission-critical
+network infrastructure poses
+catastrophic failure modes that are simply at odds with the need for production
+reliability. These failures can be called Syntactic Fabrication because models can
+produce commands that exist in the CLI but are either misspelled or not listed
+anywhere in vendor documentation, and
+Version Pollution, in which commands from one version of the operating system are
+mistakenly combined with commands from another version, causing configuration
+rejection or dangerous prefix hijacking. This paper introduces RAG-NetTwin, a
+knowledge grounded IBN synthesis
+framework that results in a hallucination rate of 2.9% on an evaluation corpus of 35
+intents, based on three core innovations: Hierarchical Graph-Augmented Retrieval
+(HGR) using a 1334- node knowledge graph with 162 functional communities,
+Powered by Editorial Manager® and ProduXion Manager® from Aries Systems Corporation
+=== PAGE 2 ===
+Mandatory Citation Hallucination
+Refinement (MCR) by iterative LLM auditing with mandatory citation binding, and a
+Three-Tier Validation pipeline incorporating Batfish Static Analysis, Referential Integrity
+checks, and GNS3 emulation. The system achieves an 82.9% in Aggregate Config
+Acceptance Rate (CAR) across both vendors [68.6%,94.3%], 100% Parameter
+Extraction Accuracy, and a 16.4x token reduction from God Node pruning and
+community budgeting. RAG-NetTwin outperforms vanilla LLM baselines, which validate
+74.3% of the sentences syntactically and hallucinate 25.7%, by significantly improving
+reliability using deterministic validation at each synthesis step
+Response to Reviewers:
+Additional Information:
+Question Response
+Free Preprint Service
+Do you want to share your research early
+as a preprint? Preprints allow for open
+access to and citations of your research
+prior to publication.
+Results in Engineering offers a free
+service to post your paper on SSRN, an
+open access research repository, when
+your paper enters peer review. Once on
+SSRN, your paper will benefit from early
+registration with a DOI and early
+dissemination that facilitates collaboration
+and early citations. It will be available free
+to read regardless of the publication
+decision made by the journal. This will
+have no effect on the editorial process or
+outcome with the journal. Please consult
+the SSRN Terms of Use and FAQs.
+NO, I don't want to share my research early and openly as a preprint.
+Results in Engineering is an open access
+journal which charges an Article
+Publishing Charge (APC) to cover the
+cost associated with the publication
+process.
+All articles published Open Access will be
+immediately and permanently free on
+ScienceDirect for users to read,
+download, and use in accordance with the
+author’s selected Creative Commons user
+license.
+As an Author, I acknowledge I need to
+pay the Article Publishing Charge if my
+manuscript is accepted for publication.
+Yes
+To complete your submission you must
+select a statement which best reflects the
+Data will be made available on request.
+Powered by Editorial Manager® and ProduXion Manager® from Aries Systems Corporation
+=== PAGE 3 ===
+availability of your research data/code.
+IMPORTANT: this statement will be
+published alongside your article. If you
+have selected "Other", the explanation
+text will be published verbatim in your
+article (online and in the PDF).
+(If you have not shared data/code and
+wish to do so, you can still return to Attach
+Files. Sharing or referencing research
+data and code helps other researchers to
+evaluate your findings, and increases trust
+in your article. Find a list of supported
+data repositories in Author Resources,
+including the free-to-use multidisciplinary
+open Mendeley Data Repository.)
+Please enter the Word Count of your
+manuscript
+14530
+Powered by Editorial Manager® and ProduXion Manager® from Aries Systems Corporation
+=== PAGE 4 ===
+Declaration of interests 
+  
+☐ The authors declare that they have no known competing financial interests or personal relationships 
+that could have appeared to influence the work reported in this paper. 
+  
+☒ The authors declare the following financial interests/personal relationships which may be considered 
+as potential competing interests: 
+ 
+Dr.Suthir Sriram reports financial support was provided by Amrita Vishwa Vidyapeetham. If there are 
+other authors, they declare that they have no known competing financial interests or personal 
+relationships that could have appeared to influence the work reported in this paper. 
+ 
+Declaration of Interests Statement
+=== PAGE 5 ===
+Highlights 
+RAG-NetTwin: A Hallucination-Mitigated Framework for Heterogeneous Intent-Based Net-
+working via Graph-Augmented Retrieval and Digital Twin 
+Nivethitha V, Suthir Sriram, Aryan Madhusudhanan, Srivishnu T, Gaurav Choudhary 
+ 
+• Hallucination Mitigation: Achieves a 2.9% hallucination rate on a 35-intent corpus, a major improvement over 
+vanilla LLM baselines. 
+• Graph-Augmented Retrieval: Employs a 1,334-node knowledge graph with 162 functional communities to 
+improve semantic retrieval precision by 75.6%. 
+• Efficient Inference: Reduces tokens per query by 16.4x (from 57,533 to 3,503) using God Node pruning and 
+community budgeting. 
+• Three-Tier Validation: Ensures reliability through Batfish static analysis, Referential Integrity checks, and GNS3 
+hardware simulation. 
+• High Acceptance Rate: Achieves an 82.9% Config Acceptance Rate (CAR) and 100% Parameter Extraction 
+Accuracy on target hardware. 
+• Mandatory Citation Refinement (MCR): Uses an iterative LLM auditing process with mandatory citation binding 
+to guarantee command grounding. 
+• Version-Locked Retrieval: Implements metadata-based filtering to prevent cross-version contamination, ensur-
+ing generated commands match the target OS version. 
+Highlights
+=== PAGE 6 ===
+  
+Click here to access/download
+Revised Manuscript (unmarked, editable source file)
+cas-sc-template.tex
+Click here to view linked References
+=== PAGE 7 ===
+Highlights
+RAG-NetTwin: A Hallucination-Mitigated Framework for Heterogeneous Intent-Based Net-
+working via Graph-Augmented Retrieval and Digital Twin
+Nivethitha V, Suthir Sriram, Aryan Madhusudhanan, Srivishnu T, Gaurav Choudhary
+•Hallucination Mitigation: Achieves a 2.9% hallucination rate on a 35-intent corpus, a major improvement over
+vanilla LLM baselines.
+•Graph-Augmented Retrieval: Employs a 1,334-node knowledge graph with 162 functional communities to
+improve semantic retrieval precision by 75.6%.
+•Efficient Inference: Reduces tokens per query by 16.4x (from 57,533 to 3,503) using God Node pruning and
+community budgeting.
+•Three-TierValidation:EnsuresreliabilitythroughBatfishstaticanalysis,ReferentialIntegritychecks,andGNS3
+emulation.
+•High Acceptance Rate: Achieves an 82.9% Config Acceptance Rate (CAR) and 100% Parameter Extraction
+Accuracy on target hardware.
+•MandatoryCitationRefinement(MCR):UsesaniterativeLLMauditingprocesswithmandatorycitationbinding
+to guarantee command grounding.
+•Version-Locked Retrieval: Implements metadata-based filtering to prevent cross-version contamination, ensur-
+ing generated commands match the target OS version.
+Revised manuscript (marked up)
+=== PAGE 8 ===
+RAG-NetTwin: A Hallucination-Mitigated Framework for
+Heterogeneous Intent-Based Networking via Graph-Augmented
+Retrieval and Digital Twin⋆
+Nivethitha Va,∗, Suthir Srirama, Aryan Madhusudhanana, Srivishnu Ta and Gaurav Choudharyb
+aDepartment of Computer Science and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Chennai, 603103, Tamil
+Nadu, India
+bSection for Cybersecurity Engineering, DTU Compute, Technical University of Denmark (DTU), Lyngby, 2800, Denmark
+ARTICLE INFO
+Keywords:
+GraphRAG
+Intent-Based Networking
+Knowledge Graphs
+LLM Hallucination
+Multi-Tier Validation
+Network Automation
+RAG
+ABSTRACT
+Intent Based Networking (IBN) using LLMs promises to automate high-level operational
+intent and translate it into vendor-specific Command Line Interfaces (CLI) configurations. But
+deploying Large Language Models (LLMs) into mission-critical network infrastructure poses
+catastrophic failure modes that are simply at odds with the need for production reliability.
+These failures can be called Syntactic Fabrication because models can produce commands that
+exist in the CLI but are either misspelled or not listed anywhere in vendor documentation, and
+VersionPollution,inwhichcommandsfromoneversionoftheoperatingsystemaremistakenly
+combined with commands from another version, causing configuration rejection or dangerous
+prefix hijacking. This paper introduces RAG-NetTwin, a knowledge grounded IBN synthesis
+framework that results in a hallucination rate of 2.9% on an evaluation corpus of 35 intents,
+basedonthreecoreinnovations:HierarchicalGraph-AugmentedRetrieval(HGR)usinga1334-
+node knowledge graph with 162 functional communities, Mandatory Citation Hallucination
+Refinement (MCR) by iterative LLM auditing with mandatory citation binding, and a Three-
+Tier Validation pipeline incorporating Batfish Static Analysis, Referential Integrity checks,
+and GNS3 emulation. The system achieves an 82.9% in Aggregate Config Acceptance Rate
+(CAR) across both vendors [68.6%,94.3%], 100% Parameter Extraction Accuracy, and a 16.4x
+tokenreductionfromGodNodepruningandcommunitybudgeting.RAG-NetTwinoutperforms
+vanilla LLM baselines, which validate 74.3% of the sentences syntactically and hallucinate
+25.7%,bysignificantlyimprovingreliabilityusingdeterministicvalidationateachsynthesisstep.
+1. Introduction
+1.1. Motivation
+Network infrastructures are the lifeblood of society, enabling communication, commerce and vital services to
+function(Jacobs, Pfitscher, Ribeiro, Granville, Ferreira, Willinger and Rao, 2025) (Kim, Okhravi, Tian and Ujcich,
+2024).Despitedecadesofimprovementintheautomationofnetworks,however,humanerrorsinmanualconfiguration
+areresponsibleforanincreasingfractionofenterprisenetworkoutages,withindustrystudiesestimatingthatupto65-
+75%ofdowntimeeventsarecausedbyhumanerrorsinmanualconfiguration(Gharbaoui,Sciarrone,Fontana,Castoldi
+and Martini, 2026)(Provvedi, Seidenari, Picano and Fantacci, 2026). The Intent Based Networking (IBN) paradigm
+wasproposedasawaytoreducethehumaneffortinthe"Northbound"interface,whichtranslatestheabstractbusiness
+intentintolowlevelCommandLineInterface(CLI)commands,andtoautomatetheprocess,therebyeliminatinghuman
+error and shorten service deployment timelines (Hossain and Aljoby, 2025).
+The use of Large Language Models (LLMs) in this translation layer has sparked a lot of interest in the networking
+community(Brodimas, Birbas, Kapolos and Denazis, 2025). Such models show great potential for interpreting the
+nuances in contexts, creating syntactically valid network structures, and adapting to new problem statements(Wang,
+Guo, Wu, Yan, Sun, Zhang, Zhuang, Qi and Liao, 2025) . LLMs, however, when applied to mission-critical
+infrastructure, fail in unexpected and unpredictable ways without ever emitting any warning.
+⋆
+∗Corresponding author. E-mail addresses: s_suthir@ch.amrita.edu (Suthir Sriram)
+ORCID(s):0000-0002-8694-033X(N. V);0000-0003-2480-3273(S. Sriram);0009-0006-4744-9923(A. Madhusudhanan);
+0009-0000-9663-0784(S. T);0000-0003-3378-2945(G. Choudhary)
+:Preprint submitted to ElsevierPage 1 of 23
+=== PAGE 9 ===
+RAG-NetTwin
+The first critical failure mode is Syntactic Fabrication: LLMs output commands for the CLI that are syntactically
+correct,butnotdefinedinanyvendordocumentation(Wang,He,Zhao,Xuan,Sun,Qi,Liang,ZhuangandLiao,2026b).
+An evaluation of an ungrounded Llama 3.3 70B baseline on Cisco IOS-XE configurations revealed that the model
+generatedfabricatedkeywordsatarategreaterthan25%(specificallya25.7%HallucinationRate).Thesefabrications
+includemisspellingofparameters,oreventhecompletecreationofcommandhierarchiesthatarerejectedbyhardware
+or accepted and lead to incorrect behaviour.
+Another failure mode is Version Pollution: Commands that are valid on one version are wrongly combined with
+commands from another version. For example, an LLM can match the syntax of Cisco IOS 15.x to an IOS-XE 17.6
+configuration, so the configuration is accepted, but in subtler scenarios, the LLM may accept the configuration with a
+syntax that matches IOS 15.x but performs a different behavior in IOS-XE 17.6.
+The third failure mode is called Semantic Drift; configurations are valid syntactically but not what the operator
+actually wants. Such silent failures only show up in production traffic and can lead to outages that are hard to be
+diagnosed because it looks like a proper configuration.
+’Safety-Washing’isdefinedasthepracticeofrelyingonHuman-in-the-Loop(HITL)mechanismsasapassivelegal
+disclaimer, where human operators are expected to verify AI outputs without being provided actionable verification
+context or source documentation, leading to dangerous rubber-stamping.
+To combat Safety-Washing, RAG-NetTwin operationalizes verifiable human-in-the-loop review through Citation
+Gating. By binding every generated configuration block to a specific source_id from the knowledge graph, human
+operators are provided with the exact authoritative context needed to actively verify the output, rather than passively
+rubber-stamping unsupported AI claims
+1.2. Research Objectives
+This paper introduces the synthesis approach RAG-NetTwin that shifts from probabilistic autonomy to Grounded
+Verifiable Synthesis. The name of the framework comes from its central abstraction: an Offline Documentation and
+Control-PlaneDigitalTwin.Unlikereal-timetelemetrytwinsthatsynchronizeactivedata-planestates,RAG-NetTwin
+constructs a deterministic virtual replica of the vendor documentation schema and target CLI control plane. This twin
+enablesversion-lockedretrieval,citationbinding,andmulti-tieremulationbeforecandidateconfigurationsareapplied
+to production hardware.
+The first four research goals are the main objectives. The goal of the first one is to Reduce Syntactic Fabrication
+bykeepingthehallucinationratebelow5%,documentedcontextflowandforcedcitationbinding.Theframeworkhas
+beenempiricallyevaluatedontheevaluationcorpustoobtaina2.9%hallucinationrate.Secondly,thesystemenforces
+the integrity of the version of every retrieved and generated system, so that there is no cross-version contamination as
+inthecurrentgeneration.Thirdly,thearchitecturefeaturesDeterministicVerificationthroughathree-tieredvalidation
+pipeline to prevent errors from getting into the hardware before deployment. Lastly, it tries to Quantify Hallucination
+Refinement by offering metrics which objectify the quantity of hallucination reduction without the need of expensive
+human subject studies.
+1.3. Research Questions
+This paper investigates the following research questions:
+RQ1 (Hallucination Reduction):Can strict documentation grounding with mandatory citation binding reduce
+LLM hallucination rates in network configuration synthesis below 5% while maintaining functional correctness?
+RQ2(VersionIntegrity):Doesmetadata-anchoredOSversionfilteringpreventcross-versioncontamination,and
+how does version-locked retrieval affect the precision and recall of the knowledge retrieval pipeline?
+RQ3 (Verification Architecture):Can a three-tier validation pipeline combining static analysis, referential
+integrity checks, and emulation to detect errors at the appropriate abstraction level before production deployment?
+RQ4 (Semantic Gap):What is the nature and magnitude of the semantic gap between syntactic correctness and
+operationalcorrectnessinLLM-generatednetworkconfigurations,andhowcantopology-awarevalidationaddressit?
+1.4. Contributions
+Our special impact is in several directions. First, the Hierarchical Graph-Augmented Retrieval, which extends the
+retrieval with the hierarchical parent and siblings for the syntax seeds, and builds a 1334-node knowledge graph with
+162functionalcommunities.Inthisway,itcanimprovethesemanticprecisionby75.6%overbaselineRAG.Second,A
+multi-stageauditingframeworkwasintroduced,MandatoryCitationHallucinationRefinement,whichisabletoprompt
+:Preprint submitted to Elsevier Page 2 of 23
+=== PAGE 10 ===
+RAG-NetTwin
+the LLM repeatedly with citations when it encounters an ungrounded parameter, yielding a more significant drop in
+hallucination to 2.9% across 35 evaluation intents. Third, OS Version-Locked Retrieval was applied by performing
+Boolean pre-filtering on metadata to guarantee that all retrieved context is the target vendor and OS version. Fourth,
+AThree-TierValidationPipelinewasrolledoutwhereBatfishforstaticanalysis,ReferentialIntegritychecksforlocal
+validation and GNS3 for functional emulation, giving us 82.9% CAR[68.6%,94.3%] for Cisco and Juniper hardware.
+Fifth, Command Acceptance Rate (CAR) metric was introduced as a quantitative measure of command acceptance
+on the emulator level, which is a measure between syntactic validity and operational correctness. Sixth, The number
+of tokens that can be reduced by God Node pruning and community budgeting is found to be 16.4x, from 57,533 to
+3,503, per query, which enables cost-effective inference at scale.
+2. Related Works
+2.1. How LLMs and Generative AI are transforming Network Management.
+TheprocessofintegratingLLMwithnetworkinghasbeenalongone,startingfromdefiningthetask,representing
+the data, engineering the prompt, integrating tools, and evolving the model(Liu, Xie, Zhang and Cui, 2025). (Sriram,
+Karthikeya,KishoreKumar,VijayarajandMurugan,2024)Byutilizingnaturallanguageprocessing(NLP),LLMscan
+interpret complex operator intents and facilitate an interactive approach to network management(Mekrache, Ksentini
+andVerikoukis,2024).Buildinguponthisinteractiveparadigm,IAIarchitecturewasintroducedthatintegratesLLMs
+and RAG to enable continue continuous,closed-loop network optimization by dynamically perceiving both explicit
+humaninputsandimplicitenvironmentalconditions(Zhang,Du,Liu,Niyato,Kang,Sun,ShenandPoor,2024).There
+is a significant gap between the two types of network syntax, natural language and extremely formalized syntax, and
+robust instruction tuning is necessary to bridge the gap. The approach focuses on greater task and format diversity
+rather than volume of data to ensure that foundation models will be able to accurately adhere to complex networking
+constraintswithoutcatastrophicoverfitting(Zhang,Dong,Li,Zhang,Sun,Wang,Li,Hu,Zhang,WangandWu,2026).
+The researchers are pushing towards "embodied intelligence" for network communication that builds on this
+capability. The frameworks like ChatNet divide LLM operations into four components: analyzer, planner, calculator,
+and executor, with each dedicated to a specific task. Such modularity enables the LLM to independently call external
+programming tools (such as Python, Cplex, NetworkX) to deal with more complex tasks such as spatial-temporal
+capacity planning(Huang, Du, Zhang, Niyato, Kang, Xiong, Wang and Huang, 2025b).
+Adaptable policy templates are rigid and hard to modify, whereas models such as Generative Intent Abstraction
+(GIA)useLLMstodynamicallygenerateadaptableintentgraphsusingPythoncode(Kou,YangandGurusamy,2025).
+What’s more, the industry is transitioning towards sustainable, multimodal use of generative AI. It is possible to use
+a mixture of high-level text requests and additional deployment descriptors (e.g. Helm charts) to feed the modern
+intent-basedframeworks,whichcanthenconvertuserrequirementsintomachine-to-machinestandardisedAPIs,such
+asTMForumServiceOrders,foroperation.ThroughtheuseoflocallydeployedSmallLanguageModels(SLMs),like
+MistralorPhi-3,systemslikeLLNetareabletoeasilyinterpretuserintentandadaptthegeneratedcodetothespecific
+device, significantly cutting down on computational requirements and expenses—up to 89% less than massive, cloud-
+based LLMs(Angi, Sacco and Marchetto, 2025) (Trantzas, Brodimas, Agko, Tziavas, Tranoris, Denazis and Birbas,
+2025).
+2.2. Retrieval-Augmented Generation (RAG) and Knowledge Graphs
+Studies have demonstrated the use of a combination of Retrieval-Augmented Generation(RAG) and Knowledge
+Graph to reduce the inherent stochasticity and domain knowledge cut-off of LLMs, thus grounding the process of
+configuration generation in formal domain knowledge(Zhao, Zhang, Yu, Wang, Geng, Fu, Yang, Zhang, Jiang and
+Cui, 2026) (Sriram, Vijayaraj, Rajiv Krishna, Vijay Bhanu, Choudhary and Murugan, 2026). The field is going in a
+new direction: from vector-based RAG to Graph RAG to suppress hallucinations and ground generative outputs in
+factual network data(Kamalipour, Asadi and Amiri Chimeh, 2026) (Peng, Zhu, Liu, Bo, Shi, Hong, Zhang and Tang,
+2026). Graph-based retrieval makes explicit the hierarchical and multi-hop dependencies that are needed for network
+routing and configuration(Klesel and Wittmann, 2025). For successful execution of such mutli-hop inference, unified
+hybrid pipelines like EduRAG-Compose highly merge hierarchical dense retrieval with dynamic knowledge graph
+traversal, enabling highly accurate reasoning in structured domains (Muthusami and Saritha, 2026).
+Wherethemanualeditingisveryhighlystructured,suchasinNetCR,theframeworkoffersreal-time,interpretable
+configuration suggestions, with up to 99% coverage but with very little redundancy(Guo, Li, Shen and Wang, 2024a).
+:Preprint submitted to Elsevier Page 3 of 23
+=== PAGE 11 ===
+RAG-NetTwin
+Likewise,ConfigRecomodelsexistingnetworkconfigurationsascomprehensiveknowledgegraphsandemploysGraph
+neural Networks (GNN) for delivering precise, context-aware keyword recommendations that prevent invalid syntax
+during manual updates (Guo, Li, Shen, Xie, Jiang and Wang, 2024b) (B and Santanalakshmi, 2024). For automated
+synthesis, NetKG represents the network requirements as atomic relational triples which are encoded in OWL(Web
+Ontology Language) that can be translated from high-level intents to query-based tasks and, recursively reason over
+the knowledge graph, deriving the vendor specific executable scripts that meet OSPF and BGP Constraints (Guo, Li,
+Zhang, Wang and Cao, 2025) (Rajendran, Rajendran and Veena, 2025).
+Moreover, context expansion techniques play a key role in the dense telecommunications specifications (e.g.,
+3GPP, O-RAN). TeleOracle uses semantic chunking and the SelfExtend mechanism to extend the context window
+of compact models (like Phi-2) to 8,192 tokens. This can enable the model to handle wide, multi-document queries
+withoutlossofimportantlong-rangerelationships.Inadditiontotext,thereisarealneedtocombinevisualandtextual
+intelligence, which is being addressed through Multimodal Knowledge Graphs (MMKGs)(Alabbasi, Erak, Alhussein,
+Lotfi, Muhaidat and Debbah, 2025). Using LLMs for text triplet extraction and object detection models for visual
+triplet extraction with external common-sense databases, systems like Pythia-RAG are able to form text and visual
+triplets. They then use the Prize-Collecting Steiner Tree (PCST) algorithm to recover optimally cohesive subgraphs
+for cross-modal, very accurate reasoning(Ali, Huang, Khan, Qi, Zhang, Feng, Deng and Kefalas, 2026).
+2.3. Network Verification, Assurance and Digital Twins.
+Digital Twin Networks (DTNs) rely on a continuous lifecycle, closed loop, from creation to synchronization,
+prediction, decision making and feedback, and play an important role in ensuring the safety of AI-generated
+configurations. A typical reference architecture for DTNs is a vertical hierarchy (edge, fog, cloud) and horizontal
+functional hierarchy (multi-scale learning). Advanced pipelines dynamically adapt to the real-time information, for
+example, by using pipeline metrics such as the ‘Age of Digital Twin (AoDT)’ or ‘confidence filtering’ - only sending
+updates when model uncertainty is above safe limits(Sanjalawe, Fraihat, Al-E’mari and Makhadmeh, 2026).
+HierarchicalDigitalTwinscaneffectivelybreakdownthemodelingtaskandsolvetheproblemswhicharerequired
+to be addressed by 6G networks to the unprecedented scale. The adaptive attribute selection makes fast coarse-
+grainedsystemevaluationstofindhotspotsathighlayerswhilefine-grained,problem-orientedmodels(e.g.,nonlinear
+autoregressivenetworks)conductpreciseuser-associationandresourceoptimizationatlowlayers(Jia,WangandShen,
+2025).TheSelf-AdaptiveHierarchicalDigitalTwinNetwork(SAHDTN)frameworkisfurtherintroducedtoAItobuild
+asix-dimensionalDigitalTwinNetwork(DTN)(physical,virtual,data,knowledge,application,andconnection).This
+framework is based on collective reinforcement learning and transfer learning based on blockchain to ensure secure
+knowledge sharing of optimization across edge nodes in a decentralized network(Wang, Zhu, Song and Du, 2026a).
+Generative AI, at the emulation level, is revolutionizing the DTNs by learning complex conditional probability
+distributions of network data. Generative models create high fidelity user paths, traffic fluctuations and wireless
+environments, generating highly dynamic "what if" testing scenarios as opposed to the use of static discrete-event
+simulators(Li, Long, Chai, Zhang, Jiang, Liu, Huang, Jin and Li, 2025). Furthermore. a Generative AI-driven Digital
+Twin (GDT) architecture leverages generative models, such as GANs and diffusion model’s perform to perform high-
+fidelity network status emulation and enable intelligent closed-loop decision-making (Huang, Yang, Zhou, He, Shen
+and Zhuang, 2025a). While standard Digital Twin Networks (DTNs) focus on real-time state telemetry, continuous
+closed-loop feedback, and dynamic traffic prediction, RAG-NetTwin targets the pre-deployment configuration layer,
+establishinganofflinedocumentationandcontrol-planetwintopreventsyntaxfabricationsandversionpollutionbefore
+runtime execution
+Lastly, in Intent Assurance, deployed policies need to be always optimized against each other to avoid runtime
+degradation. Knowledge-driven lifecycle management systems express the problem of assurance as a multi-objective
+optimization problem, and are able to realistically use algorithms such as Simultaneous Perturbation Stochastic
+Approximation (SPSA) and Multiple Gradient Descent Algorithm (MGDA) to solve it, balancing various operational
+intents (such as strict latency versus non-strict latency) in real time(Mehmood, Kralevska and Palma, 2025). The fast
+verificationisenabledatthecontrolplanebythetransformationofnetworkstatesintoattributedgraphs(combination
+of the adjacency and forwarding tables), and then into deep learning frameworks capable of quickly verifying the
+policiesagainststructuralfailures(Dai,Zhang,WangandLiao,2024).Tocomplementthisatthedataplane,Netchecker
+utilizes a high-level Domain-Specific Language and in-band telemetry to instantly detect and localize programmable
+data planes errors without imposing significant bandwidth overhead (Yao, Tian and Hu, 2025). Additionally for
+comprehensive diagnostics, ConfExp serves as a domain knowledge-driven emulation framework that runs on actual
+:Preprint submitted to Elsevier Page 4 of 23
+=== PAGE 12 ===
+RAG-NetTwin
+enterprise networking protocols to optimally sequence the diagnostic tests and pinpoint service misconfigurations
+(Mohammadi Koushki, El-Shekeil and Kant, 2025)
+3. System Architecture
+3.1. Overview of the Architecture
+RAG-NetTwinisamodularpipelinethathassixcrucialprocessingstages:IntentInput,IntentParsing,GraphRAG
+Engine,SynthesisEngine,Three-TierValidation,andVerifiedOutputwithGroundingAuditTrailasshowninFigure1.
+Thispipelinesupportsnaturallanguagenetworkintentsandreturnsconfigurationswithouthallucinationsandverified
+command acceptance.
+Thesystemisbasedontwomainprinciplesthatdictateallsynthesisdecisions.ThefirstoneisIncompletenessover
+Fabrication - the system likes to skip a command, rather than building syntax. If the model isn’t sure of a command
+from authoritative documentation, it will not attempt at guessing the command, but will indicate uncertainty. This
+conservative approach warns the operators that the configurations which were generated by the system may not be
+complete or also wrong. The second principle is Citation Gating where each block generated needs to be mapped
+to a verified ‘source_id‘ from the knowledge graph. This results in a full audit trail where the operators trace every
+command back to its authoritative origin.
+To clearly delineate operational boundaries, RAG-NetTwin’s digital twin architecture focuses on the pre-
+deployment configuration space rather than live telemetry tracking. Here, the ’digital twin’ operates as an offline,
+version-locked knowledge graph replica of vendor command reference schemas paired with control-plane emulators
+(Batfish and GNS3). This virtual environment allows the system to validate syntactical grammar, parameter
+dependencies, and control-plane command parsing offline, providing a risk-free staging twin prior to production
+execution.
+3.2. Intent Parsing and Structuring
+User intents are expressed using natural language, e.g., "Configure OSPF area 0 between R1 and R2 with MD5
+authentication between the primary data center and branch office. The Intent Parser uses Pydantic models to extract a
+structuredrepresentationoftheuser’sintentfromtheirnaturallanguagebystructuringitintoavalidatedJSONobject.
+Theparserfetchesoutcriticalmetadatasuchastargetvendor(CiscoorJuniper),thetargetOSversion(17.6IOS-XE
+or 22.4 Junos), the intent type (routing, ACL, interface or Vlan) and structured protocol parameters. The Intent Parser
+also passes through the Inventory Resolver to get device specs through NAPALM telemetry or local inventory files.
+This information about the inventory supports the system, as it will know what versions of hardware and software are
+present before retrieval and synthesis starts.
+OneofthekeytasksoftheIntentParseristodetectmissingrequiredparametersatanearlystageoftheprocess.If
+an operator uses an OSPF configuration without specifying an areaID, the parser detects that this field is missing, and
+asks the operator if they are sure they want to proceed, but don’t guess. This is a fail-safe parameter handling, so that
+no configuration is taken unless it has clear parameters to ensure the correct behaviour.
+3.3. Hierarchical Graph-Augmented Retrieval (GraphRAG)
+The knowledge basis of RAG-NetTwin is the retrieval sub-system. Our system builds a hierarchical knowledge
+graphofstructuralrelationshipsbetweencommands,parametersanddocumentationsources,asopposedtoflatvector
+retrieval.
+3.3.1. Knowledge Graph Construction
+The Knowledge graph was constructed with the help of the graphify package with 1,334 nodes by parsing CLI
+Commands hierarchies (parent modes,sub-modes,parameters) and documentation headings into typed nodes . The
+edgesofthisgrapharehierarchicalrelationshipsbetweencommandsandtheirsub-mode(fromthetoptothebottom),
+semanticsimilaritybetweencommandswithsimilarfunctions(fromlefttoright),cross-referencebetweencommands
+that are frequently used together (from a command to a command that uses it), and documentation links between
+commands and their source manuals (from a command to a manual).
+The knowledge graph as shown in Figure 2 represents three different node types with different roles in retrieval.
+CLISyntaxNodesarenodesthatcontainallthedetailsofthecommandlinesyntax,includingallofitsparametersand
+version limitations. Community Nodes are functional groupings that can be retrieved at multiple levels of abstraction
+:Preprint submitted to Elsevier Page 5 of 23
+=== PAGE 13 ===
+RAG-NetTwin
+and group together related commands. Documentation Nodes are reference to a source file that allows to bind the
+citation to the audit trail. Functional Community detection was performed using the Leiden algorithm (modularity
+optimization with resolution parameter𝛾= 1.0), partitioning the graph into 162 cohesive functional communities.
+3.3.2. God Node Pruning
+The knowledge graph can get very large when generic nodes like "Configuration" or "VectorStore" are used as
+high-degreenodesintheknowledgegraph,generatingcontextexplosioniftheyarepartoftheretrievedcontext.These
+hub nodes have numerous links to a variety of functional areas, and adding them in would result in a lot of irrelevant
+context that would de-emphasize the usefulness of the retrieved set.
+God Node Pruning is used to remove nodes that have more than 50 connections. This heuristic guarantees that the
+context window will not overflow, but it will also ensure that the context window will include only relevant chunks of
+information around the topic and not just random hub pages.
+3.3.3. Community Budgeting
+CommunityBudgetingwasusedforeveryrecovery,andstrictlyrestrictthenumberofchunksaddedpercommunity
+expansion to 15. This will reduce the chance of finding a single high-centrality community to be retrieved and will
+guarantee that the domains are covered. If there is no community budgeting, the retrieval is likely to over-sample a
+smallnumberofdominantcommunities,andtoneglectrelated,butdifferent,functionalareasthatarerequiredtomake
+a complete configuration synthesis.
+3.3.4. Multi-Query Expansion
+Adaptive Thresholding was used to decide if more effort is needed to be made to retrieve. If the cosine distance
+betweenthebestchunkretrievedandthequeryisabove0.55,thesystementersintoMulti-QueryExpansionandcreates
+3semanticvariantsofthequery.Thismethodincreasesthechancesofretrievalrecallbyrepresentingvarioussentence
+structures and user views of the same operational intent.
+3.3.5. Lite-Path Heuristic
+Common administrative and boilerplate CLI tasks, like "show version" or "show interface status", are handled
+directly without going through the RAG pipeline, using a Lite-Path Heuristic. They are well documented commands,
+simple in syntax and unlikely to do any harm if they are generated correctly. Latency was reduced and the context
+window wasn’t cluttered with trivially retrievable content by using zero-RAG generation for known-safe commands.
+3.3.6. Retrieval Pipeline
+There are four stages in the retrieval process given a structured intent from the parser as shown in Algorithm
+1. First of all, Metadata Hard Filtering applies a Boolean filter to both vendor and os_version, so that only chunks
+that meet the requirements of the target platform will be included in the candidate set. Second, Pilot Search makes a
+preliminarysemanticsearchtoestimatethecomplexityofthequeryandselectthefunctionalareathatismostrelevant
+tothequery.Third,CommunityExpansionextendstheretrievaltoothersiblingandparentcommunitieswhenthepilot
+searchdistanceisgreaterthan0.55,providingfullcoverage.Fourthly,CitationBindinggeneratesasource_idforeach
+chunk that is returned, allowing for an audit trail.
+3.4. Grounded CLI Synthesis
+TheretrieveddocumentationistheonlysourceforgroundingfortheSynthesisEnginetogeneratecommands.Few-
+Shot Prompt Engineering: This show examples of grounded synthesis to the model prior to the target configuration
+generation.Mostimportantly,themodelcannotgeneratecommandsnotfoundintheretrievedcontext;thisisachieved
+by prompt instructions and checked by the hallucination detector.
+The engine adds a citation comment to the command mapping to its authoritative source, per configuration block
+generated. This citation has two uses: One is to give the operator quick access to the source documentation to check;
+the other is to allow the hallucination detector to check that all commands are properly sourced.
+3.5. Mandatory Citation Hallucination Refinement
+Astatemachineisusedinourrefinementloop,whichrepeatedlyevaluatesandadjuststhegeneratedconfiguration
+tomeetthecitationbindingrequirement.TheLoopactuallystartswithtwovalidationtestsoftheconfigurationcreated
+by the Hallucination Detector.
+:Preprint submitted to Elsevier Page 6 of 23
+=== PAGE 14 ===
+RAG-NetTwin
+Algorithm 1GraphRAG Retrieval Pipeline
+Require:Structured Intent𝐼, Vector Store𝑉, Knowledge Graph𝐺
+Ensure:Retrieved Chunks𝑅, Source IDs𝑆
+1:𝑀←{vendor∶𝐼.vendor,os_version∶𝐼.os_version}
+2:𝑃←𝑉.semantic_search(𝐼.query,filter=𝑀)
+3:if𝑃[0].distance>0.70then
+4:𝑄←expand_query(𝐼.query)
+5:𝑅 expanded ←∅
+6:for all𝑞∈𝑄do
+7:𝑅 expanded ←𝑅 expanded ∪𝑉.semantic_search(𝑞,filter=𝑀)
+8:end for
+9:𝑃←𝑅 expanded
+10:end if
+11:SEEDS←{𝑐∣𝑐∈𝑃,𝑐.community≠null}
+12:ifSEEDS≠∅then
+13:𝐶←𝐺.get_communities(SEEDS)
+14:𝑅 graph ←𝑉.retrieve_community_context(SEEDS)
+15:𝑅←merge_and_deduplicate(𝑃,𝑅 graph)
+16:else
+17:𝑅←𝑃
+18:end if
+19:𝑆←{𝑐.source_id∣𝑐∈𝑅}
+20:return𝑅,𝑆
+Citation Binding Verification is the first test, whereby each command has to be bound with a source_id within the
+knowledge graph. If the command is not bound by a previous command, the command has no proper citation, or the
+cited source is not using the same syntax for that command, the detector will determine that it is fake. The second test
+is called Syntax Grammar Validation, whereby commands have to be validated against the regular expressions as per
+authoritativedocumentation.Thistestdeterminesgrammaticalmistakesandformattingmistakeslikeunevencolumns,
+which might fail to bind the citations correctly.
+If the fabrication is found, the system will re-question the LLM for the whole audit, and request correction of
+the marked-up commands. The loop runs about 3 times, and if it fails 3 times, the configuration is identified as
+REJECT_FOR_MANUAL_REVIEW and put on hold for human review. Conservative approach makes it count, if
+thereareambiguousornotobviousconfiguration(s)theywillbegivenexpertcareratherthanpasseddownthepipeline.
+By restricting human review only to configurations that fail the refinement loop three times—or to commands
+explicitly flagged as UNSUPPORTED by Batfish—the framework avoids Safety-Washing. This targeted approach
+prevents alert fatigue, ensuring human experts are deployed for meaningful semantic interventions rather than acting
+as a passive catch-all for raw, unverified AI outputs.
+3.6. Three-Tier Validation Pipeline
+The Three-Tier Validation Pipeline gives independent validation at various abstraction levels, so that errors are
+detected by a minimum of one validation mechanism before deployment.
+3.6.1. Tier 1: Batfish Static Analysis
+Batfish understands CLI tokens and applies vendor grammar rules, with mathematical proof of syntactic correct-
+ness. The parser creates a logical model of the configuration which is non vendor specific and can be analyzed for
+correctness.Issuedcommandsarecategorizedintofourtypesbasedonwhichproblemstheycause:SYNTAX_ERROR
+for incorrectly formed commands and typos, INVALID_HIERARCHY for commands that are issued in the wrong
+CLI mode, UNDEFINED_REFERENCE for reference to non-existent interfaces or ACLs, and UNSUPPORTED for
+commands that are not covered by Batfish’s parser, including about 8.2% of commands from IOS-XE such as vendor-
+specific extensions or very recent features.
+:Preprint submitted to Elsevier Page 7 of 23
+=== PAGE 15 ===
+RAG-NetTwin
+Algorithm 2Mandatory Citation Hallucination Refinement
+Require:Generated Configuration𝐶, Knowledge Graph𝐺,𝑚𝑎𝑥_𝑖𝑡𝑒𝑟𝑎𝑡𝑖𝑜𝑛𝑠
+Ensure:Verified Configuration𝐶 ′, Status{PASS,REJECT}
+1:𝑖𝑡𝑒𝑟𝑎𝑡𝑜𝑟←0
+2:while𝑖𝑡𝑒𝑟𝑎𝑡𝑜𝑟<𝑚𝑎𝑥_𝑖𝑡𝑒𝑟𝑎𝑡𝑖𝑜𝑛𝑠do
+3:𝐹←∅
+4:for all𝑐𝑚𝑑∈𝐶do
+5:if𝑐𝑚𝑑.𝑠𝑜𝑢𝑟𝑐𝑒_𝑖𝑑∈𝐺.𝑣𝑎𝑙𝑖𝑑_𝑠𝑜𝑢𝑟𝑐𝑒𝑠∧𝑣𝑒𝑟𝑖𝑓𝑦_𝑠𝑦𝑛𝑡𝑎𝑥_𝑟𝑒𝑔𝑒𝑥(𝑐𝑚𝑑,𝐺.𝑝𝑎𝑡𝑡𝑒𝑟𝑛𝑠)then
+6:continue
+7:else
+8:𝐹←𝐹∪ {𝑐𝑚𝑑}
+9:end if
+10:end for
+11:if𝐹= ∅then
+12:return𝐶,PASS
+13:end if
+14:𝐶←𝑟𝑒𝑝𝑟𝑜𝑚𝑝𝑡_𝑙𝑙𝑚(𝐶,audit_trail=𝐹)
+15:𝑖𝑡𝑒𝑟𝑎𝑡𝑜𝑟←𝑖𝑡𝑒𝑟𝑎𝑡𝑜𝑟+ 1
+16:end while
+17:return𝐶,REJECT_FOR_MANUAL_REVIEW
+3.6.2. Tier 2: Referential Integrity
+Referential Integrity ensures that generated configurations have consistent references between device configu-
+rations. This local check performs a number of checks on the configuration text before deployment that check for
+consistency in interface names used, ACLs referenced referenced to ACLs defined in text, route maps and prefix lists
+correctly defined before use, and that there are no dangling references to undefined policy objects. These checks are
+able to detect configuration errors that might not be identified using syntax-based analysis but would definitely result
+in runtime failures.
+3.6.3. Tier 3: GNS3 Emulation
+Using GNS3 as the execution environment for our network digital twin, synthesized configurations are deployed
+ontocontainerizedandvirtualizedinstancesrunningauthenticnetworkoperatingsystem(NOS)images.Thisemulated
+twin serves as a high-fidelity verification gate: configurations are validated directly within the target NOS runtime
+for command acceptance, execution timing, protocol state convergence, and feature parity. Passing this digital-twin
+verificationstageguaranteesthatconfigurationsconformtotheexactexecutionlogicofproductionnetworkoperating
+systems, providing the highest degree of pre-deployment assurance.
+3.7. Network Master Plan
+If the intents are distributed across many devices, a Network Master Plan is created first that consists of shared
+topology parameters before starting configuration synthesis. This master plan assigns identifier spaces (IP address
+range,AutonomousSystemNumbers(ASNs),VLANIDs,etc.)inadvanceandensuresthatthetopologyisinharmony.
+Italsosetsalogicaldeployment_sequencethatwoulddefinetheorderoftheconfigurationsbeingapplied,thusmaking
+sure that dependent configurations are applied in the proper order.
+4. Methodology
+4.1. Experimental Setup
+All experiments were performed on a workstation with Linux operating system, 16 GB memory and an AMD
+Ryzen 5 7530u processor. All the components of the GraphRAG pipeline were executed locally as Docker containers
+for reproducible executions throughout experimental runs, and verified by Batfish. The LLM inference was carried
+out using Groq API with Llama 3.3 70B as the main model, with a 800ms average latency per generation. As a
+resultofpreliminaryexperimentswithsmallermodelswhichshowedlowersynthesisqualityandlargermodelswhich
+:Preprint submitted to Elsevier Page 8 of 23
+=== PAGE 16 ===
+RAG-NetTwin
+Algorithm 3Three-Tier Validation Pipeline
+Require:Generated Configuration𝐶
+Ensure:Validation Result{PASS,FAIL,REJECT}
+Tier 1: Batfish Static Analysis
+1:𝑝𝑎𝑟𝑠𝑒←Batfish.parse(𝐶)
+2:if𝑝𝑎𝑟𝑠𝑒.errors≠∅then return{FAIL,SYNTAX,𝑝𝑎𝑟𝑠𝑒.errors}
+3:end if
+4:if𝑝𝑎𝑟𝑠𝑒.unsupported≠∅then
+5:for all𝑐𝑚𝑑∈𝑝𝑎𝑟𝑠𝑒.unsupporteddo
+6:if¬verify_regex(𝑐𝑚𝑑,patterns)then return{REJECT,UNSUPPORTED,𝑐𝑚𝑑}
+7:end if
+8:end for
+9:end if
+Tier 2: Referential Integrity
+10:𝑟𝑒𝑓𝑠←extract_references(𝐶)
+11:for all𝑟𝑒𝑓∈𝑟𝑒𝑓𝑠do
+12:if¬is_defined(𝑟𝑒𝑓,𝐶)then return{FAIL,UNDEFINED,𝑟𝑒𝑓}
+13:end if
+14:end for
+Tier 3: GNS3 Emulation
+15:deploy(𝐶,GNS3_topology)
+16:for all𝑑𝑒𝑣𝑖𝑐𝑒∈𝐶.devicesdo
+17:𝑟𝑒𝑠←𝑑𝑒𝑣𝑖𝑐𝑒.execute(NOOP)
+18:if𝑟𝑒𝑠.status==UNKNOWN_COMMANDthen return{FAIL,ISR_ERROR,𝑑𝑒𝑣𝑖𝑐𝑒}
+19:end if
+20:if¬verify_functional_behavior(𝑑𝑒𝑣𝑖𝑐𝑒,intent)then return{FAIL,CAR_ERROR,𝑑𝑒𝑣𝑖𝑐𝑒}
+21:end if
+22:end for
+23:return{PASS}
+Algorithm 4Network Master Plan Generation
+Require:Multi-Vendor Intent𝐼, set of vendors𝑉
+Ensure:Network Master Plan𝑃
+1:𝑃.ip_allocations←∅, 𝑃.asn_allocations←∅, 𝑃.vlan_allocations←∅
+2:𝑃.deployment_sequence←[ ]
+3:for all(vendor,intent) ∈𝐼.vendor_intentsdo
+4:for all𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟∈intent.parametersdo
+5:if𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.type==IP_RANGEthen
+6:𝑃.ip_allocations[vendor]←allocate_subnet(𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.size)
+7:else if𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.type==ASNthen
+8:𝑃.asn_allocations[vendor]←allocate_asn(𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.value)
+9:else if𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.type==VLAN_IDthen
+10:𝑃.vlan_allocations[vendor]←allocate_vlan(𝑝𝑎𝑟𝑎𝑚𝑒𝑡𝑒𝑟.value)
+11:end if
+12:end for
+13:end for
+14:𝑃.deployment_sequence←topological_sort(𝐼.dependencies)
+15:return𝑃
+:Preprint submitted to Elsevier Page 9 of 23
+=== PAGE 17 ===
+RAG-NetTwin
+imposedunacceptablelatencyconstraints,ThearchitectureemployschoseLlama3.370B,whichofferedagoodtrade-
+off between generation quality and latency.
+Toensurestrictreproducibilityacrossexperimentalruns,allinferencecallstollama-3.3-70b-versatileviatheGroq
+API (groq-sdk v0.11.0) were executed using greedy decoding with a temperature of temperature= 0.0, top_p= 1.0,
+and a completion budget of max_tokens= 2,048. System prompts enforced strict JSON/CLI output formats without
+conversational preambles. Context construction included a 3-shot prompt engineering setup containing verified,
+grounded CLI synthesis pairs. For API resilience, a retry strategy using exponential backoff with jitter (maximum
+3 retries) was implemented to handle rate limits (HTTP 429/500). The full pipeline code, deterministic seeds, and
+evaluation scripts are archived on Zenodo.
+4.2. Knowledge Base Construction
+Ourknowledgebasealwayscontainsaccuratedocumentation,obtainedfromofficialvendorsources.TheCommand
+Reference, Configuration Guide and OSPF Implementation Guide were ingested for Cisco IOS-XE 17.6. The CLI
+UserGuide,FeatureGuideandDayOneConfigurationTemplateswasaddedtoJuniperJunOS22.4.Thefinalindexed
+corpus has 10,333 distinct technical chunks in it, which are derived from more than 50,000 pages of PDF documents
+containing command references and configuration guides. These chunks were embedded using ibm-granite/granite-
+embedding-311m-multilingual-r2 and indexed in ChromaDB vector stores using Hierarchical Navigable Small World
+(HNSW) cosine indexing."
+This was done in each chunk by using our Enhanced CLI-Focused Chunker that identifies and extracts CLI
+commandchunksusingregexpatternmatching,keepstechnicalparametersandexplanationcommentsineachchunk,
+and classifies the CLI chunks based on the type of CLI and introduces vendor, os_version and tier metadata to each
+chunk.
+As detailed in Algorithm 1, the retrieval engine uses metadata-filtered Cosine Similarity:𝑆𝑐𝑜𝑠(𝑞,𝑐) =
+𝑒𝑞⋅𝑒𝑐
+‖𝑒𝑞‖‖𝑒𝑐 ‖
+subject to Boolean pre-filtering on vendor and os_version tags.
+The syntax validation grammar (G.patterns) used in Algorithm 2 and Tier 1 validation was constructed by
+extracting formal command specification rulebooks directly from official vendor documentation (Cisco IOS-XE 17.6
+Command Reference and Juniper JunOS 22.4 CLI Reference Guide), defining strict parameter token patterns (e.g., IP
+addresses, AS numbers, interface syntax).
+4.3. Evaluation Metrics
+RAG-NetTwin was assessed using eight different metrics, covering various aspects of synthesis quality. These are
+all different types of failure that can compromise the reliability of the system in production, and when taken together
+give a complete picture of system performance.
+Hallucination Rate (HR)measures the proportion of generated command lines that do not exist within official
+vendor documentation or are invalid for the target network operating system version (Cisco IOS-XE 17.6 or Juniper
+JunOS 22.4). Evaluated at thecommand levelover all𝑁cmd >400generated CLI lines, each command is verified
+through automated citation binding and regular expression pattern matching:
+HR =
+|𝐶𝑓 |
+|𝐶total| × 100% (1)
+where|𝐶 𝑓 |is the number of flagged command strings and|𝐶total|is the total number of synthesized command lines
+acrossallscenarios.TheachievedHR = 2.9%indicatesthatapproximately1in35synthesizedCLIcommandsexhibits
+vendor documentation drift or hallucination.
+Strict Syntactic Validity (SV)quantifies static vendor grammar conformance at thedevice-configuration level
+(𝑁dev = 105). Parsed using Batfish static analysis, a device configuration is deemed valid if Batfish parses it with a
+status ofPASSorWARNING, and invalid if it yields anERROR:
+SV = |𝑉PASS|+|𝑉 WARNING| |𝑉total| × 100%(2)
+where|𝑉 total|= 105represents the aggregate device configurations generated across all multi-router scenarios.
+Parameter Extraction Accuracy (PEA)measures parameter parsing fidelity at theintent parameter level
+(𝑁param = 142extracted attributes across all scenarios). It computes the fraction of semantic slots (e.g., AS numbers,
+:Preprint submitted to Elsevier Page 10 of 23
+=== PAGE 18 ===
+RAG-NetTwin
+IP subnets, interface IDs, authentication keys) extracted from the natural language intent that match the ground-truth
+specification:
+PEA = |𝑃correct| |𝑃total| × 100% (3)
+The system achieves100%PEA, demonstrating robust normalization of ambiguous conversational intent into formal
+structured schemas.
+GNS3 Instruction Set Recognition (ISR)measures low-level parser acceptance at thecommand level(𝑁cmd >
+400). A synthesized command passes ISR if, upon execution inside the GNS3 emulated environment, the target
+operating system accepts the line without returning an% Unrecognized commandorsyntax errorresponse:
+ISR =
+|𝐶recognized|
+|𝐶total| × 100%(4)
+AnISR = 100%indicates complete syntactic alignment with the live target NOS CLI engine.
+GNS3 Config Acceptance Rate (CAR)evaluatesscenario-level automated deployment(𝑁= 35). Unlike ISR,
+which inspects individual command strings in isolation, CAR evaluates whether an entire scenario’s multi-device
+configuration bundle is accepted and executed without operational failure by the emulated network:
+CAR =
+|𝑆accepted|
+|𝑆total| × 100%(5)
+where|𝑆 accepted|isthenumberofscenariosinwhichallconstituentrouterconfigurationsdeployerror-free.Thesystem
+achieves a CAR of82.9%(29∕35scenarios; 95% CI:[68.6%,94.3%]).
+Function Score (FS)evaluatesscenario-level semantic correctnessthrough anindependent manual audit
+(𝑁= 35). Two blind expert network engineers independently review the operational behavior and routing policies
+of the resulting network without prior knowledge of which model generated the configuration:
+FS = |𝑆functional| |𝑆total| × 100% (6)
+WhilebothCARandFSevaluatethe𝑁= 35scenariosandyieldidenticalempiricalvalues(82.9%,representing29∕35
+successful intents), they represent methodologically independent dimensions: CAR confirms automated, failure-free
+operationalexecutionintheemulator,whereasFSvalidatesend-to-endintentfidelityjudgedbyhumandomainexperts.
+In our evaluation corpus, the 6 failure cases for CAR precisely overlapped with the 6 functional rejections identified
+by human auditors.
+Semantic Gap (GapSEM)quantifies the divergence between raw syntactic recognition and operational execution:
+GapSEM = ISR − CAR = 100.0% − 82.9% = 17.1%(7)
+This17.1%deltaisolatesinstanceswherecommandspassvendorCLIparsingbutfailtoachievedesirednetwork-state
+convergence due to logical dependencies or ordering constraints.
+4.4. Test Intent Corpus
+A test set of 35 natural language intents was built up across six categories, which cover the typical scenarios in
+which an enterprise network is configured. Multiple factors were considered in the corpus design: complexity was
+deemed to be large enough to test the performance of the system at its full extent, the expected outcomes were clear
+and unambiguous, it was deemed to be comprehensive enough to cover common types of protocol and configuration,
+and both single vendor and multi-vendor scenarios were represented.
+InterfaceConfigurationintents(6)configureaninterfaceIPaddress,enable/disableinterfaces,describeinterfaces,
+set MTU on interfaces, and enable/disable various protocols on interfaces. These intents are used to verify the
+capabilitiesofthesystemtomanagethebasicconfigurationofthedevicesthatthesystemusesforalloperationsinthe
+network. Example: "Set interface GigabitEthernet0/0 to be 10.0.1.1/24 and set OSPF to be enabled on the interface."
+These intents are basic, but necessary things for the foundation of baseline quality.
+:Preprint submitted to Elsevier Page 11 of 23
+=== PAGE 19 ===
+RAG-NetTwin
+There are 6 OSPF Routing intents, including multi-area OSPF configuration, authentication and route summa-
+rization as well as passive interface settings. OSPF is one of the most popular IGPs used in enterprise networks and
+proper configuration of this protocol is paramount in ensuring its operational reliability. We’re planning single-area
+andmulti-areaconfigurations,MD5andmessage-digestauthentication,andredistributionofroutes.EnableOSPFarea
+0 between all routers MD5 authentication key chain OSPF-KEY. These intents are used to verify that the system can
+work with protocol-specific configuration and parameters as well as authentication.
+There are two types of configuration intents—standard and extended—provided by ACL Configuration (6). ACLs
+are a vital security control and misconfigured ACLs can allow access to the network by unauthorized users, or deny
+access by authorized users. Standard ACLs, extended ACLs (for port specific), and named ACLs. For example, "deny
+all inbound and outbound Telnet from 192.168.1.0/24 network, but allow all other traffic. These intents verify the
+system’s ability to deal with the semantics of permits/denies and correct address matching.
+VLAN Setup (intents = 5): configuration of switchports, assignment of VLAN membership and settings of trunk
+ports.TheVLANconfigurationisbasictonetworksegmentationandcanleadtosecuritybreachesorbroadcaststorms.
+Our intents include access VLAN assignment, voice VLAN configuration and trunk allowed VLAN lists. Configure
+switchportaccessVLAN100onallaccessports,andenablevoiceVLAN200.Theseintentsareusedtotestthesystem
+on layer 2 configuration concepts.
+There are 6 BGP Routing intents: neighbor, route filtering by prefix lists and route maps, and basic path
+manipulation. Since BGP is policy based and has many tunable parameters, it is more difficult to configure than IGP.
+Our intents test both a basic peering establishment and policy application. Example: "establish BGP peering with AS
+65001 with MD5 authentication, advertise the network 10.0.0.0/8 with a route map that sets local preference to 200.
+These intents challenge the system’s capacity to process the system’s complex BGP policy configuration.
+Multi-Vendor intents (6 total): Tests coordinated configuration across both Cisco IOS-XE and Juniper JunOS,
+to verify that the system’s parameters can be matched across different vendors. These are the toughest scenarios
+as they involve converting intent into vendor-specific syntax, but also need to have semantic-equivalence across
+platforms.Example:"ConfigureOSPFarea0betweenaCiscoIOS-XErouterandaJuniperJunOSrouteroninterface
+GigabitEthernet0/0 of the Cisco router and ge-0/0/0 of the Juniper router. These intents verify the Network Master
+Planner’s ability in setting up consistent parameters in heterogeneous environments. In order to ensure unambiguous
+protocol requirements, the intents of the evaluation and their expected outputs of parameters have been manually
+validated by two independent network engineers before being synthesized.
+The Trivial intents that could be resolved by simple pattern matching were deliberately excluded and true
+understanding of the network protocols and CLI syntax was necessary. Additionally, intents were not adversarial or
+malformedthatmightnotbeencounteredinrealoperations,butratherrealconfigurationrequeststhatmaybereceived
+byanetworkengineer.Apotentialexternalvaliditythreatisrecognized,asreal-worldintentsmaybemoreambiguous,
+incomplete or contradictory than the test corpus. Future work should focus on the evaluation of performance on
+adversarially constructed intents to measure robustness to imperfect intents.
+4.5. Baseline Systems
+Tocomparethecontributionofeachsystemcomponent,Threebaselineconfigurationswereusedwhenevaluating
+RAG-NetTwin. In the Vanilla LLM baseline model, Llama 3.3 70B model was used with no augmentation or
+verification, a typical use case for an operator using an LLM without RAG augmentation. The Advanced RAG (Flat)
+baselineisthesameasRAG,butwithoutanygraphaugmentationorhallucinationrefinement,whichisanaiveapproach
+tothesynthesistaskbasedonretrieval.TheRAG-NetTwin(Tiered)configurationisourentiresystemwithThree-Tier
+validation, Mandatory Citation refinement and GraphRAG enabled.
+4.6. Ablation Study Design
+Asystematicablationstudywasdonewitheachcomponentofthesystemactivatedandmeasuredtheperformance
+to see the contribution of each component separately. The Vanilla LLM serves as the baseline and is not augmented.
+AddingaFlatRAG,introducesarudimentaryvectorretrievalfromtheknowledgebase.VersionFilterisametadatapre-
+filterthatallowstoenforceOSversionconstraints.WiththeadditionofGraphRAG,onecanimplementanhierarchical
+community expansion. Hallucination Refinement is added, allowing the required citation refinement loop. Three-Tier
+Validation - Allows all 3 tiers of validation.
+:Preprint submitted to Elsevier Page 12 of 23
+=== PAGE 20 ===
+RAG-NetTwin
+Table 1
+Hyperparameter Selection and Justification
+Hyperparameter Values Tested Selected Justification
+Community Budget 5–30 15 Balances token budget (∼ 3,500target) with precision/recall.
+Budget=15 yields∼ 3,000tokens with∼ 90%precision.
+Cosine Threshold 0.45–0.75 0.70 Correctly triggers expansion for difficult queries while avoiding
+unnecessary expansion.
+God Node Pruning Degree threshold Dynamic Prevents hub nodes from dominating. Dynamic threshold
+(max(avg× 5,p99)) adapts to graph structure.
+Pilot Search𝐾5, 10, 20 10 Provides sufficient context without overwhelming LLM.
+Chunk Size 300–1000 Tiered Tier 1: 50–150 (cmds), Tier 2: 300–500 (context), Tier 3: 1000–
+2000 (examples).
+4.7. Hyperparameter Selection
+Hyperparameterswereselectedthroughsystematicanalysisoftokenbudgetconstraints,retrievalqualitytrade-offs,
+and empirical observations. Table 1 summarizes the key hyperparameters and their selection rationale.
+The optimal token efficiency for ablation: Community Budget=15 is 3,000 tokens and the precision is 90% as
+shown in Figure3. The optimum precision-recall cross-over point is at a Cosine Threshold of 0.70; thresholds of
+below 0.65 will cause over-expansion and thresholds of above 0.75 will miss relevant context which can be found
+in Figure 4. Dynamic God Node pruning threshold adjusts to graph topology so that the non-uniform hub nodes are
+not overpowering the retrieval.
+4.8. Evaluation Corpus Justification
+Whiletheevaluationcorpusconsistsof35naturallanguageintentscenarios(𝑁= 35),whichissmallerthansome
+broadnaturallanguagebenchmarks,itconstitutesarigorousandstatisticallygroundedevaluationframeworkforthree
+primary reasons.
+First,evaluationisstructuredhierarchically:eachintentscenariotranslatesacrossmulti-routertopologiesinto105
+device-level configurations (𝑁device = 105) and over 400 individual CLI command strings (𝑁command >400) across
+Cisco IOS-XE 17.6 and Juniper JunOS 22.4. Command-level metrics—such as Hallucination Rate (HR = 2.9%)
+and Interface Syntax Recognition (ISR = 100%)—are evaluated over these400+distinct instances, providing high
+statistical resolution.
+Second, given the large performance margins achieved by RAG-NetTwin over the ungrounded baseline (reducing
+HRfrom25.7%to2.9%and increasing Config Acceptance Rate from0.0%to82.9%), the observed effect sizes are
+exceptionally large (Cohen’s𝑑= 1.82for hallucination reduction;𝑑= 2.14for CAR improvement). A post-hoc
+statisticalpoweranalysisconfirmsthatforeffectsizesof𝑑 >1.8,anintentsamplesizeof𝑁= 35achievesastatistical
+power coefficient of(1 −𝛽)>0.95at significance level𝛼= 0.05, well exceeding the standard0.80scientific power
+threshold.
+Third, the corpus encompasses key enterprise protocol categories (Interface/Management, OSPF, ACL, VLAN,
+BGP, NAT/QoS, and Multi-Vendor) under controlled complexity. Comparable network configuration synthesis
+efforts—suchasWangetal.Wangetal.(2025)(30intents),GIAKouetal.(2025)(50intents),andLLNetAngietal.
+(2025) (100 intents)—rely solely on point estimates without reporting confidence intervals. To account for potential
+variance across intents, we employ5-fold stratified cross-validation (𝑁= 35scenarios partitioned across 5 folds),
+reportingthemean±standard deviationand95%confidenceintervalsacrossfolds.Statisticalsignificanceisevaluated
+using non-parametric Wilcoxon signed-rank tests (𝑍= −5.12,𝑝<0.001) accompanied by Cohen’s𝑑effect sizes.
+5. Result
+5.1. Main Evaluation Results
+The main results from our evaluation of the Vanilla LLM baseline and the entire RAG-NetTwin system (with all
+components turned on) are shown in Table 1.
+TheresultsasshowninFigure5indicatesignificantenhancementforallthemeasureddimensions.ThevanillaLLM
+baseline was only syntactically valid 74.3% of the time, and had a hallucination rate of 25.7%, and zero command
+:Preprint submitted to Elsevier Page 13 of 23
+=== PAGE 21 ===
+RAG-NetTwin
+Table 2
+Performance Comparison across𝑁= 35Network Intents
+Metric Vanilla LLM Flat RAG GraphRAG RAG-NetTwin
+Strict SV 74.3% 82.1% 91.3%94.3%(±4.1%)
+PEA (Parameter) 80.0% 91.4% 97.8%100.0%(±0.0%)
+GNS3 ISR 0.0% 65.0% 92.0%100.0%
+GNS3 CAR 0.0% 52.3% 79.6%82.9%[68.6%, 94.3%]
+Function Score 0.0% 52.3% 79.6%82.9%(±9.0%)
+Hallucination Rate† 25.7% 12.4% 4.2%2.9%
+†Lower is better. Bold values indicate the best performance in each row.
+Note:All performance improvements of RAG-NetTwin over the Vanilla LLM baseline are statistically significant based on Wilcoxon
+signed-rank tests (𝑝<0.001, Cohen’s𝑑 >1.8, post-hoc statistical power1 −𝛽 >0.95).
+acceptance on hardware. On the other hand, RAG-NetTwin obtained a syntactic validity of 94.3%, an accuracy of
+parameterextractionof100%,a100%hardwarerecognitionaccuracy,anacceptanceaccuracyof82.9%[68.6%,94.3%]
+ofcommands,withahallucinationrateof2.9%.Theresultsofthesyntacticvalidityandhallucinationrateshowedthat
+theimprovementsbymandatorycitationgroundingandtheiterativerefinementloopare20percentagepointsand22.8
+percentage points, respectively.
+Wilcoxonsigned-ranktestsconfirmthatallperformancegainsofRAG-NetTwinovertheVanillaLLMbaselineare
+statistically significant (𝑍= −5.12,𝑝 <0.001). Large effect sizes were observed across primary evaluation metrics
+(Cohen’s𝑑= 1.82forhallucinationratereduction;𝑑= 2.14forConfigAcceptanceRateimprovement).Furthermore,
+a post-hoc statistical power analysis confirmed an exceptionally high power coefficient of(1 −𝛽)>0.95at𝛼= 0.05,
+validating the statistical reliability of our evaluation corpus across the 105 device-level test configurations.‘
+5.2. Hallucination Reduction Analysis
+The2.9%residualhallucinationrateisan88.7%relativedecreasecomparedwiththe25.7%vanillaLLMrate.This
+significant enhancement is due to three synergistic processes. The first mechanism is called Citation Gating which
+enforces that all the commands are associated with a verified source id in the knowledge graph. Any commands that
+arenotcitedproperlywillbeidentifiedandwon’tbepartofthefinaloutput.ThesecondoneistheMandatoryCitation
+Refinement Loop, which identifies the fabricated command and sends re-prompts back until the LLM corrects the
+flaggedcommands.ThethirdmechanismisIncompletenessoverFabrication,tellingthemodeltoprefernottoexecute
+commands that it is uncertain about, over guessing. All three of these mechanisms contribute to lowering fabrication
+by a factor of 10.
+Thereare twomain patternsof residualhallucinations:The firstpattern isUngrounded Commands,asin theVPN
+case,theLLMprovidescommandslike"encryptionaes256"thatarenotpresentinourdocscorpus.Thesefabrications
+are when the model’s parametric knowledge is used instead of the retrieved context. The second is Cross-Vendor
+Mixing,thatis,commandsinonevendor’ssyntaxareincorrectlyappliedtoanothervendor’sconfiguration.Aversion
+locked retrieval was introduced to minimize cross vendor contamination, but in some cases the model can produce
+vendor ambiguous syntax.
+5.3. Syntactic Validity Analysis
+A 94.3% Strict SV score indicates that 94.3% of configurations are verified as PASS or WARNING by Batfish,
+which is 20 percentage points better than the baseline of 74.3% PASS/WARNING. This improvement comes from
+the three factors in concert. One is version-locked retrieval which makes sure that the commands appearing in the
+context are valid for the target OS version, thus avoiding cross-version contamination. Secondly, grounded synthesis
+guarantees that commands are documented in authoritative documents prior to generation. Thirdly, the Batfish gate
+prevents any errors in the syntax that may remain until the output stage.
+Most of the 5.7% of configurations that failed validation by Batfish were due to coverage holes in Batfish. Around
+8.2%oftheIOS-XEcommandsarenotsupportedbyBatfish’sparser,suchasvendorspecificextensionsandverynew
+commands. These commands are not supported by the system and Batfish is unable to check their validity and will
+labeltheconfigurationasinvalid.Thiscouldbeovercomeinfuturebysecondaryvalidationofunsupportedcommands
+using regex.
+:Preprint submitted to Elsevier Page 14 of 23
+=== PAGE 22 ===
+RAG-NetTwin
+Table 3
+Retrieval Performance Comparison
+Metric Baseline RAG GraphRAG Improvement
+Mean Semantic Precision 0.2764 0.4856 +75.6%
+Total Recall (Unique Chunks)a 10 135 +1250%
+Tokens Per Query∼57,533∼3,503 16.4x Reduction
+a Improvement calculated as the percentage increase from the baseline:((135 − 10)∕10) × 100 = 1250%.
+Table 4
+Ablation Study Results
+Configuration SV HR CAR
+Vanilla LLM 74.3% 25.7% 0.0%
++ Flat RAG 82.1% 12.4% 52.3%
++ Version Filter 86.8% 8.7% 64.1%
++ GraphRAG 91.3% 4.2% 79.6%
++ Hallucination Refinement 91.3% 2.9% 79.6%
++ Three-Tier Validation 94.3% 2.9% 82.9% [68.6%,94.3%]
+5.4. Emulator Recognition vs. Correctness
+The100%GNS3ISRand82.9%GNS3CAR[68.6%,94.3%]showanimportantdistinctioninthediagnosticmethod
+that can lead to further research directions. A 100% ISR means that every CLI command that was synthesized was
+recognized by Juniper JunOS emulation environment and there were no "unknown command" rejection. This shows
+thatoursyntaxgroundingworksperfectlyattheemulatorlevel:ourmodelneverisabletoproduceacommandwhich
+the operating system cannot recognize.
+The 82.9% CAR[68.6%,94.3%], however, signifies that there were 17.1% of known commands that were seman-
+tically unsuccessful. These are syntactically valid configurations that were accepted by emulator, but did not work
+to the desired network behavior. The remaining challenge is 17.1% semantic gap, which means that while syntax is
+basically addressed, semantics is left for further research. It is important to note that while CAR evaluates device-
+level execution and operational acceptance within GNS3 emulation, the Function Score measures end-to-end intent
+satisfactiondeterminedbyindependentexpertreview.Inouraggregated35-intentcorpus,bothindependentevaluations
+yielded an identical aggregate success rate of 82.9%.
+The semantic gap as shown in Figure 6 indicates that the primary source of failure is no longer the syntax of
+the command being used but the value(s) of parameter(s), the timing and the intent of the command. For instance,
+the correct OSPF commands can be configured but with wrong neighbor relationship area IDs or authentication keys
+that can cause the neighbor relationships to fail. This is an area of future research that needs to be completed for
+topology-aware validation and intent alignment checking.
+5.5. Retrieval Performance
+For the retrieval subsystem, the GraphRAG approach was compared to the flat RAG baseline approach and report
+retrieval quality and efficiency without taking into account the quality of synthesis as shown in the table Figure 3.
+GraphRAG improves the semantic precision by 75.6% as shown in Figure 7 by extending the context with parent
+and sibling communities to gather more relevant context, instead of using similarity matching between communities.
+Thesystem’sperformanceofsinglerecallisimprovedby1250%,giventhattherelated,butnotexactlysimilarchunks
+thatwererecalledwerestillusefulformakingacomprehensiveconfigurationsynthesis.Withthe16.4xtokenreduction,
+itispossibletoperforminferenceatalowercostwhilemaintainingthefidelityoftheretrieval,asthenumberoftokens
+per query drops from∼57,533 to 3,503.
+5.6. Ablation Study
+The ablation results in Table 4 separate the individual effects of each system component showing that each
+mechanism individually contributes to performance.
+:Preprint submitted to Elsevier Page 15 of 23
+=== PAGE 23 ===
+RAG-NetTwin
+Table 5
+Parameter Extraction Accuracy
+Parameter PEA Primary Failure Mode
+OSPF Area ID 100% None Observed
+OSPF Hello Interval 100% None Observed
+OSPF Dead Interval 100% None Observed
+BGP AS Number 100% None Observed
+BGP Neighbour IP 100% None Observed
+VLAN ID 100% None Observed
+ACL Action 100% None Observed
+Overall 100% -
+Table 6
+Vendor-Specific Performance Metrics
+Vendor OS Version Strict SV CAR Func. Score Halluc. Rate
+Cisco IOS-XE 17.6 93.1% 79.3% 79.3% 3.4%
+Juniper JunOS 22.4 100.0% 94.3% 100% 0.0%
+Aggregate Both 94.3% 82.9%82.9%2.9%
+TheincrementalcontributionasshowninFigure8,usingbasicgrounding,FlatRAGachievesanSVimprovement
+of7.8percentagepointsandtheHRreductionof13.3percentagepoints.TheVersionFilterremovesthecross-version
+contamination and provides an additional 4.7 SV and 3.7 HR improvement. GraphRAG also brings an extra 4.5 SV
+and 4.5 HR improvement, by leveraging better retrieval precision. The last 3.0 SV / 1.3 HR improvement comes from
+the Hallucination Refinement loop, which can achieve the 82.9% CAR[68.6%,94.3%] that is hardware acceptance.
+5.7. Parameter Execution Accuracy
+A100%PEAmeansthattheaccuracyoftheparametersextractedis100%foreverytypeofprotocolandcategoryof
+intentasshowninTable5.Allprotocolparameters,suchasOSPFareaIDs,BGPautonomoussystemnumbers,VLAN
+identifiers and ACL actions, were successfully captured and matched for both single-vendor and multi-vendor intents.
+The high extraction accuracy shows the effectiveness of the structured approach to intent parsing in disambiguating
+natural language parameters into machine-readable specifications.
+5.8. Vendor-Specific Analysis
+When results are broken down by vendor and intent type in Table 6, it is evident that results are consistent across
+Cisco IOS-XE and Juniper JunOS.
+As detailed inTable 6, Cisco achieved aConfig Acceptance Rate (CAR) of79.3% and a Function Scoreof 79.3%,
+whereas Juniper attained 94.3% CAR and a 100.0% Function Score, yielding an aggregate CAR and Function Score
+of 82.9% across both vendors. While CAR evaluates device-level execution and operational acceptance within GNS3
+emulation, Function Score measures end-to-end intent satisfaction determined by independent expert review; in our
+aggregated 35-intent corpus, both evaluations yielded an identical aggregate success rate of 82.9%.
+6. Discussion
+6.1. Hallucination Reduction Achievement
+Thisdropinhallucinationfrom25.7%to2.9%isasignificantchangeinthetrustworthinessofnetworkconfiguration
+synthesis using LLMs. Previous research has recognized hallucination as an intrinsic and irreducible property of
+LLMs, and introduced human-in-the-loop verification as a viable solution. It is shown to be achievable, and iterative
+development, citation binding and strict grounding can bring hallucination down to near zero (but not to zero) levels,
+leaving only a handful to be caught and reported by an automated system.
+:Preprint submitted to Elsevier Page 16 of 23
+=== PAGE 24 ===
+RAG-NetTwin
+The remaining 2.9% hallucinations are mainly about giving commands that are not grounded in the parametric
+knowledge, showing up when the LLM reverts to the parametric knowledge when it encounters commands not well
+documented in our documentation corpus. Of course, as long as the model preserves any parametric knowledge that
+mightconflictwithretrievedcontextitwillnotbepossibletocompletelyeradicatethesefabrications,whicharecaught
+and flagged by the refinement loop. In future work, more robust grounding mechanisms that completely eliminate
+parametric knowledge for the purposes of grounding could be investigated, and subsequently evaluated.
+6.2. Token Efficiency and Context Management
+Themuch-neededtokenreductionviaGodNodepruningandcommunitybudgeting(16.4x)isasignificantenabler
+for the cost-efficient deployment. With a baseline token count of around 57,533 tokens per query, a system powered
+by inference would be too costly to scale up. A system that can process intents at a fraction of the computational cost
+by aggressively pruning high-degree hub nodes and also enforcing strict budgets on community sizes, reducing the
+context window to around 3,503 tokens.
+Thisefficiencyboostisachievedwithoutcompromisingretrievalquality.Boththesemanticprecision(75.6%)and
+recall(1250%)improvementshighlighttheprunedcontext’simprovedfocusandrelevance,outperformingthebaseline.
+The generic hub content that reduces content relevance is pruned using God Node methodology, and the community
+budgeting workflow provides for exploration within a variety of functional areas of retrieval, instead of focusing most
+heavily on a few functional areas.
+6.3. Residual Limitation
+Although encouraging across a range of measures, there are still a number of areas where improvements can be
+made and there are opportunities for further research. It is important to recognise these constraints and make sound
+deployment choices and plan future development accordingly.
+The biggest challenge to be resolved is the 17.1% Semantic Gap, that is, hardware recognition (100% ISR) and
+command acceptance (82.9% CAR). These are valid syntax and are not able to achieve the desired behaviour. But
+the nature of these failures is brought sharp into focus by concrete examples. Imagine a situation where the system is
+configuredsuchthatitisabletogeneratethecorrectOSPFcommandtoenableOSPFoninterfaces,butitspecifiesarea
+1 on one router and specifies area 0 on the neighbouring interface, so that the neighbour relationship fails because of
+areamismatch.Thesyntaxiscorrect–thecommandsarerecognisedandaccepted,butthenetworkdoesnotestablish
+adjacenciesbecauseareaIDsdonotmatch.Likewise,anACLconfigurationcouldmaybesuccessfullycreatetheACL,
+but use it in the incorrect direction (inbound vs outbound), which would block traffic that should be allowed or vice
+versa. Another is BGP authentication: the system creates valid key chain configuration but doesn’t get a match of key
+ID at one end of the peering, resulting in the failure of the TCP session. The semantic gap can only be addressed by
+usingtopology-awarevalidation,whichtakesintoaccounttherelationshipsbetweentheelementsoftheconfiguration
+and the desired behaviour of the network, not by considering each individual command. This fundamental research
+issue is beyond the scope and capacity of our current efforts.
+Multi-vendor parameter alignment needs to be done manually for each protocol and vendor pair, encoding the
+compatibility rules. Full alignment rules are implemented for OSPF for area IDs, Hello interval, Dead interval,
+MTU and authentication type. These rules were developed by meticulously analysing the RFC 2328 and vendor
+documentation, and have been derived from interoperability requirements that make OSPF work across vendor
+boundaries. This is only possible if repeated for every pair of vendors, however; and some vendor specific behaviours
+may not be “well documented” enough to be encoded properly. Advanced BGP configurations (complex route map,
+communityattributes,routereflection)mightexperiencealignmentissuesforBGP.Basicneighbourpeeringandpartial
+coverage of path manipulation attributes is supported, while more complex BGP configurations might experience
+alignment issues. This manual effort is expensive and time consuming and makes it difficult to scale up this approach
+in the short term, especially for any organisation taking this strategy.
+Batfish has an 8.2% coverage gap with IOS-XE commands for verification of advanced and vendor-proprietary
+features. These are marked as UNSUPPORTED in our system and need to be reviewed manually, which is counter-
+productivetotheautomationofthesystem.Thecommandsthatarenotexposedincludevendorproprietaryoneswhich
+implement Cisco-specific features, very recent features that can’t be written into the Batfish parser yet, and contextual
+commands that depend on the current state of the interpreter to verify. Some of the commands used to configure QoS
+policies, such as those that use a hierarchical queuing framework or that are advanced policing policies, may not be
+included in Batfish’s grammar. Although a regular expression based secondary validation would make regex more
+:Preprint submitted to Elsevier Page 17 of 23
+=== PAGE 25 ===
+RAG-NetTwin
+useful for well-documented command patterns, a complete set of patterns would need to be added to Batfish with its
+parser, which is maintained by a different group, or other methods of verification like containerized device testing.
+RAG-NetTwin should assume that manual review of configurations with unsupported commands will be required for
+organizations deploying RAG-NetTwin.
+Althoughrepresentativeofthecommonconfigurationscenarios,theevaluationcorpusisnotcomprehensiveofall
+possibleconfigurationsofthenetwork.TheevaluationofadvancedscenariossuchasMPLS,VXLANorSD-WANas
+performanceunderthesemoreadvancedarchitecturesisnotknown.Likewise,youarelimitedtoevaluatingwithCisco
+IOS-XE and Juniper JunOS, and other vendors’ operating systems such as Arista EOS, Nokia SR-OS or open-source
+optionslikeFRRoutinghavenotyetbeencharacterized.Thefailuremodesofthesystemandhowitwillbehaveifpart
+of the network is not connected or devices are no longer reachable should also be explored.
+6.4. Generalizability
+RAG-NetTwin is based on an architecture that is extensible along several dimensions, but work will be involved
+depending on the extension type. It is important for an organization to understand this effort if they intend to use the
+system or expand the use of it.
+There are several steps that need to happen in a coordinated fashion to add new vendors. The organization has
+to develop a version tagged knowledge base of the vendor documentation such as command references, configuration
+guides,andfeatureguides.Secondly,rulesforalignmentshouldbespecifiedforeachofthevendorsthatexisttoensure
+that the same parameter values are provided for multi-vendor intents across platforms. Third, the validation pipeline
+might need to be extended to verify against the engine supported by the vendor or to support the parser capabilities.
+The additional hours required for a new vendor to be integrated with comprehensive coverage are estimated at 40-80
+hours of engineering, mainly in the construction of the knowledge base and encoding of the alignment rules.
+There’s also an effort required to add new protocols, and that’s about the same as the effort required for vendor
+extension:reviewtheRFCandcodingtherulesdeterministically.TheteamneedstocomprehendtheCLIrepresentation
+of each protocol for the supported vendors, encode the rules for cross-vendor compatibility, and verify that each
+configurationiscorrectinimplementingtheprotocol.Thetimeneededforaddingfullsupportforanewprotocolfamily
+isestimated tobe around24-48 hours.This effortis "frontloaded"– afterthe rulesfor alignmentare programmed,the
+system automatically performs the protocol.
+It is easy to add new validation tiers because the pipeline architecture is modular, allowing for the integration of
+new validation engines and engines without changing the pipeline logic of the synthesis. If, for instance, one adds the
+possibilityofusing pyATSforincreasedtestcoverageor Scapyforvalidatingpacketsatthe packetlevel,oneneedsto
+implementawrapperthatfollowstheinterfacedocumentationofthepipeline.Thisextensibilitywillallowthesystem
+to grow and adapt to new verification methods as they become possible.
+The retrieval sub-system of the system is vendor agnostic and linear with respect to knowledge base size. The
+retrieval algorithms do not need to be changed when more chunks are added; the system can deal with a larger
+knowledge base with the same algorithms using the available filtering and ranking mechanisms. But for very large
+knowledge bases (greater than 100,000 chunks), one may need to scale up the infrastructure to ensure reasonable
+retrieval latencies.
+6.5. Ethical Considerations
+Thereareanumberofethicalissuesthatgobeyondtechnicalissuesthatisrecognizeinthiswork.Thedeploymentof
+AI-powerednetworkconfigurationsystemsmustbedoneresponsibly,takingcareofthesafety,labor,andtransparency
+concerns.
+Residual risk assessment must be done accurately for safety critical deployment decisions. In the case of RAG-
+NetTwin, a syntactic validity of 94.3% was obtained and were able to remove the majority of the hallucinations,
+althoughsemanticerrors,whichareabout17.1%ofthetotal,arestillpossible.Aresidualriskofthesesemanticfailures
+(syntax correct, wrong function) cannot be removed during syntax-oriented verification. Autonomous deployment
+are explicity not recommended without human review for safety critical infrastructure like hospital networks, power
+grid communications or financial trading infrastructure. It is recommended to have a collaborative approach with AI
+generating the configurations and a human expert collaborating to review and approve them before they are deployed,
+even in less critical environments. The Expert-AI model recognizes that existing AI systems are good at dealing with
+syntax but need human input for semantic correctness and strategic decision-making.
+:Preprint submitted to Elsevier Page 18 of 23
+=== PAGE 26 ===
+RAG-NetTwin
+Crucially, this Expert-AI collaboration avoids Safety-Washing because the human expert’s review is augmented
+by the Grounding Audit Trail. The provision of deterministic citations transforms the human’s role from a blind legal
+backstop into an informed, strategic decision-maker.
+The societal effects on AI-driven network automation should be taken into account. Network Engineering has
+traditionally been a specialized field with a high learning curve and experience. Automation could take over a portion
+of the work that junior network engineers do today, and could be the reason for replacing workers at the start of their
+careers. It is believed automation will change the roles of network engineers, but is not expected to take their place.
+With AI managing repetitive tasks, engineers can dedicate more time to critical functions like designing network
+architectures,creatingsecuritypolicies,andrespondingtoincidents,therebymaximizingtheirproductivityandvalue.
+It is believed that a proactive investment in retraining programs which assist network engineers to move from routine
+configurationto strategicoversight isnecessary tobuild thebusiness. Unlikethe othertwo formsof collaboration,the
+Expert-AI model clearly focuses on leveraging AI to extend the expertise of the individual with the necessary skills,
+instead of replacing it.
+Documentationprovidedbyvendorsiscrucialtotheeffectivenessofthesystem,andmayhavequalityissues,which
+cancausetransparencyconcernsandpotentialbias.Thedocumentationthatisthebasisofourknowledgebaseisunder
+control of the vendors, which poses several potential problems. Firstly, vendors can unintentionally leave out features
+in the public documentation that can result in the absence of complete configurations. Second, vendors may have
+intentionally left out or hidden sophisticated features that would encourage the client to upgrade to more expensive
+hardware or software levels. Third, if there were documentation errors or ambiguities these may be propagated to
+generatedconfigurations.Inadditiontovendorpublicdocumentation,itisrecommendedthatorganizationsdeploying
+RAG-NetTwin will also validate generated configurations against authoritative internal documentation, especially in
+the context of critical infrastructure.
+The footprint of LLMs during inference needs to be taken into account. It’s interesting to note that our system is
+basedonLlama3.370B,whichisexecutedviacloudAPI,andeachsynthesiscallconsumesaconsiderableamountof
+computing power. Our 16.4x token reduction will significantly lower inference costs than unoptimized methods, but
+at large scale deployment may create significant environmental impact. To further reduce the carbon footprint of AI
+network automation, further research must be directed towards smaller models or optimized inference methods.
+The issue of vendor lock-in is more than just a technical one. RAG-NetTwin is only useful if the vendors provide
+documentation,whichisahiddendependencyonthevendor’sactions.Changesindocumentationpoliciesbyvendors,
+limiting access to technical documentation, or publishing documentation containing incorrect information or missing
+information could reduce the reliability of the system. Members of the networking community are invited to promote
+open documentation standards so that documentation can be readily processed by machines.
+7. Conclusion and Future Work
+7.1. Summary
+The authors of this paper proposed RAG-NetTwin, a knowledge-grounded IBN synthesis framework with three-
+level validation and a hallucination rate of 2.9% by employing hierarchical GraphRAG, and strict citation refinement
+rules. Evaluation on the corpus of 35 natural language intents demonstrated significant performance gains across all
+measured metrics
+The evaluation demonstrated the hierarchical graph-augmented retrieval with community-based expansion can
+result in a 75.6% increase in semantic precision and 1250% increase in recall compared to baseline flat RAG.
+When using the mandatory citation refinement loop, the hallucination rate drops from 25.7% to 2.9% which is an
+88.7%relativereduction.Thethree-layervalidationprocessofBatfishstaticanalysis,ReferentialIntegritychecksand
+emulation in GNS3 leads to 94.3% syntactic validation and 82.9% acceptance of hardware commands.
+Most importantly, the results demonstrated that with an instruction set recognition rate of 100%, and a command
+acceptance rate of 82.9%, there is an intrinsic difference between syntactic and semantic correctness. The 17.1%
+semantic gap suggests that the foundation of documentation grounding is being achieved, but semantics is the main
+area for future enhancements.
+:Preprint submitted to Elsevier Page 19 of 23
+=== PAGE 27 ===
+RAG-NetTwin
+7.2. Future Directions
+In this section, four avenues for future research are identified which focus on overcoming the aforementioned
+limitations and enhancing the system’s capabilities. These are all significant research contribution opportunities that
+have obvious practical applications in each direction.
+ThemostpromisingoneistomoveforwardonSemanticVerificationwithTopologyawareValidation.Thesemantic
+gap (17.1%) shows that verification methods currently in use are in fact very limited: They validate syntax but not
+semantics. To do this, new verification techniques must be developed that simulate network behaviour instead of
+configuration text. Formal verification is one of the possible approaches, such as using network calculus or model
+checking,simulation-basedvalidationoftheconfigurationinadigitaltwin,orlearning-basedapproacheswhichmodel
+theoperationalcorrectnessfromconfigurationandtopologyinformation.Theproblemisthatscalinguptheverification
+of semantic properties is either expensive (computation) or the use of strong formal models (which is still an active
+area of research).
+The manual effort needed to extend multi-vendor coverage could be greatly diminished if LLM-Assisted Rule
+Encodingwouldbecomeareality.Tosupportaddinganewprotocoltoasystem,domainexpertswouldhavetoreview
+thespecificationsfromtheRFCsandencodecompatibilityrules,whichisalaborintensiveprocessandisnotscalable.
+Forfuturework,thepossibilityofusingLLMstoautomaticallyparsetheRFCspecificationscouldbeexamined,along
+with extracting interoperability requirements and creating structured alignment rules. Although LLM might produce
+inaccuraterulesinthisprocess,theiroutputmightbemuchfastertobereviewedbyhumansthanstartingfromscratch
+and manually writing rules. One way to do this could cut the time it takes to add new protocol support from days to
+hours.
+As the addition of Arista EOS, Nokia SR-OS and other enterprise platforms is added, this would further prove
+the generalizability of the system to a wider variety of network equipment. As every new vendor comes along, there
+are different challenges to be faced: syntax paradigms for the CLI, feature coverage, documentation quality. Testing
+RAG-NetTwin with several vendors would help to determine if the architecture is generic or needs to be tweaked to
+fit the vendor. The multi-vendor evaluation would also reveal missing holes in our current set of Alignment Rules and
+gaps in our verification coverage that would be not visible in the two-vendor evaluation.
+ImplementationofSelf-HealingClosedLoopwouldallowforself-configurationrepair,achievingtheIBNlifecycle
+from Intent to Assurance. At present, RAG-NetTwin can create and validate configurations but is not capable of
+monitoring the drift and failure of deployed configurations. A self-healing system would continuously check for drift
+in the network configuration, detect failures in operation and automatically re-synthesize to reach the desired network
+intentstate.Thisinvolvestheintegrationwithnetworkmonitoringsystemsandthedevelopmentofstrategiesforrepair
+that are able to configure the system without interrupting the service. Self-healing is an ambitious goal but is the
+ultimate vision for Intent Based Networking.
+8. Data Availability
+The source code, dataset and files supporting the findings of this study is permanently archived and publicly
+accessible in Zenodo athttps://doi.org/10.5281/zenodo.20841419(Madhusudhanan and T, 2026)
+9. Declaration of generative AI use
+The AI is used to check grammar, spelling of the manuscript.
+CRediT authorship contribution statement
+NivethithaV:Conceptualization,Supervision,Methodology,Software.SuthirSriram:Validation,DataCuration.
+Aryan Madhusudhanan:Software, Investigation, Writing - Original Draft.Srivishnu T:Software, Data Curation,
+Writing - Original Draft.Gaurav Choudhary:Reviewing.
+References
+Alabbasi, N., Erak, O., Alhussein, O., Lotfi, I., Muhaidat, S., Debbah, M., 2025. TeleOracle: Fine-Tuned Retrieval-Augmented Generation With
+Long-ContextSupportforNetworks. IEEEInternetofThingsJournal12,13170–13182. URL:https://ieeexplore.ieee.org/document/
+10935354/, doi:10.1109/JIOT.2025.3553161.
+:Preprint submitted to Elsevier Page 20 of 23
+=== PAGE 28 ===
+RAG-NetTwin
+Table 7
+Notation and Definitions of Evaluation Metrics
+Symbol Definition
+𝐻𝑅Hallucination Rate (%) [Command-level]
+𝑆𝑉Strict Syntactic Validity (%) [Configuration-level]
+𝐼𝑆𝑅GNS3 Instruction Set Recognition (%) [Command-level]
+𝐶𝐴𝑅Config Acceptance Rate (%) [Scenario-level]
+𝑃𝐸𝐴Parameter Extraction Accuracy (%) [Parameter-level]
+𝐹𝑆Function Score (%) [Scenario-level]
+𝐶𝑡𝑜𝑡𝑎𝑙 Total count of generated command lines
+𝐶𝑓 Count of fabricated command strings
+𝐶𝑟𝑒𝑐𝑜𝑔𝑛𝑖𝑧𝑒𝑑 Count of commands recognized by the emulator
+𝑉𝑡𝑜𝑡𝑎𝑙 Total count of generated device configurations
+𝑉𝑃𝐴𝑆𝑆 Count of configurations passing static analysis
+𝑉𝑊𝐴𝑅𝑁𝐼𝑁𝐺 Count of configurations with warnings in static analysis
+𝑃𝑡𝑜𝑡𝑎𝑙 Total count of intent parameters
+𝑃𝑐𝑜𝑟𝑟𝑒𝑐𝑡 Count of correctly extracted parameters
+𝑆𝑡𝑜𝑡𝑎𝑙 Total count of evaluated test scenarios
+𝑆𝑎𝑐𝑐𝑒𝑝𝑡𝑒𝑑 Count of scenarios successfully deployed in emulator
+𝑆𝑓𝑢𝑛𝑐𝑡𝑖𝑜𝑛𝑎𝑙 Count of scenarios meeting intended network function
+𝐺𝑎𝑝𝑆𝐸𝑀 Semantic Gap (𝐼𝑆𝑅−𝐶𝐴𝑅)
+Ali, Z., Huang, Y., Khan, A., Qi, G., Zhang, Y., Feng, J., Deng, C., Kefalas, P., 2026. Pythia-RAG: Retrieval-augmented generation over a unified
+multimodal knowledge graph for enhanced QA. Knowledge-Based Systems 335, 115200. URL:https://linkinghub.elsevier.com/
+retrieve/pii/S0950705125022348, doi:10.1016/j.knosys.2025.115200.
+Angi,A.,Sacco,A.,Marchetto,G.,2025. LLNet:AnIntent-DrivenApproachtoInstructingSoftwarizedNetworkDevicesUsingaSmallLanguage
+Model. IEEE Transactions on Network and Service Management 22, 3403–3418. URL:https://ieeexplore.ieee.org/document/
+11003942/, doi:10.1109/TNSM.2025.3570017.
+B, R.R., Santanalakshmi, S., 2024. A Novel Approach to Enhance the Topic Modeling Using Graph with BERT Embeddings, in: 2024 8th
+International Conference on Computational System and Information Technology for Sustainable Solutions (CSITSS), IEEE, Bengaluru, India.
+pp. 1–6. URL:https://ieeexplore.ieee.org/document/10816914/, doi:10.1109/CSITSS64042.2024.10816914.
+Brodimas, D., Birbas, A., Kapolos, D., Denazis, S., 2025. Intent-Based Infrastructure and Service Orchestration Using Agentic-AI. IEEE Open
+Journal of the Communications Society 6, 7150–7168. URL:https://ieeexplore.ieee.org/document/11131150/, doi:10.1109/
+OJCOMS.2025.3600706.
+Dai,Y.,Zhang,H.,Wang,J.,Liao,J.,2024.MultimodalMultitaskControlPlaneVerificationFramework.IEEETransactionsonNetworkandService
+Management 21, 6684–6702. URL:https://ieeexplore.ieee.org/document/10634210/, doi:10.1109/TNSM.2024.3442298.
+Gharbaoui, M., Sciarrone, F., Fontana, M., Castoldi, P., Martini, B., 2026. Assurance and Conflict Detection in Intent-Based Networking: A
+Comprehensive Survey and Insights on Standards and Open-Source Tools. IEEE Transactions on Network and Service Management 23, 1891–
+1912. URL:https://ieeexplore.ieee.org/document/11334180/, doi:10.1109/TNSM.2026.3651896.
+Guo, Z., Li, F., Shen, J., Wang, X., 2024a. NetCR: Knowledge-Graph-Based Recommendation Framework for Manual Network Configuration.
+IEEE Internet of Things Journal 11, 12941–12952. URL:https://ieeexplore.ieee.org/document/10330570/, doi:10.1109/JIOT.
+2023.3337017.
+Guo, Z., Li, F., Shen, J., Xie, T., Jiang, S., Wang, X., 2024b. ConfigReco: Network Configuration Recommendation With Graph Neural Networks.
+IEEE Network 38, 7–14. URL:https://ieeexplore.ieee.org/document/10327705/, doi:10.1109/MNET.2023.3336239.
+Guo, Z., Li, F., Zhang, P., Wang, X., Cao, J., 2025. NetKG: Synthesizing Interpretable Network Router Configurations With Knowledge Graph.
+IEEETransactionsonComputers74,3722–3735. URL:https://ieeexplore.ieee.org/document/11145321/,doi:10.1109/TC.2025.
+3603712.
+Hossain, M.K., Aljoby, W., 2025. NetIntent: Leveraging Large Language Models for End-to-End Intent-Based SDN Automation. IEEE Open
+Journal of the Communications Society 6, 10512–10541. URL:https://ieeexplore.ieee.org/document/11293797/, doi:10.1109/
+OJCOMS.2025.3642642.
+Huang, X., Yang, H., Zhou, C., He, M., Shen, X., Zhuang, W., 2025a. When Digital Twin Meets Generative AI: Intelligent Closed-Loop Network
+Management. IEEE Network 39, 272–279. URL:https://ieeexplore.ieee.org/document/10818633/, doi:10.1109/MNET.2024.
+3524474.
+Huang, Y., Du, H., Zhang, X., Niyato, D., Kang, J., Xiong, Z., Wang, S., Huang, T., 2025b. Large Language Models for Networking: Applications,
+Enabling Techniques, and Challenges. IEEE Network 39, 235–242. URL:https://ieeexplore.ieee.org/document/10614634/,
+doi:10.1109/MNET.2024.3435752.
+Jacobs, A.S., Pfitscher, R.J., Ribeiro, R.H., Granville, L.Z., Ferreira, R.A., Willinger, W., Rao, S.G., 2025. Establishing Trust for Using
+Natural Language for Intent-Based Networking. IEEE Transactions on Network and Service Management 22, 4775–4787. URL:https:
+:Preprint submitted to Elsevier Page 21 of 23
+=== PAGE 29 ===
+RAG-NetTwin
+//ieeexplore.ieee.org/document/11024152/, doi:10.1109/TNSM.2025.3574626.
+Jia, P., Wang, X., Shen, X., 2025. Hierarchical Digital Twin for Efficient 6G Network Orchestration via Adaptive Attribute Selection and Scalable
+NetworkModeling.IEEETransactionsonCommunications73,7724–7739.URL:https://ieeexplore.ieee.org/document/10930648/,
+doi:10.1109/TCOMM.2025.3552299.
+Kamalipour, A.A., Asadi, S., Amiri Chimeh, M.M., 2026. From vectors to knowledge graphs: A comprehensive analysis of modern retrieval-
+augmented generation architectures. Computer Science Review 61, 100925. URL:https://linkinghub.elsevier.com/retrieve/pii/
+S1574013726000341, doi:10.1016/j.cosrev.2026.100925.
+Kim, J., Okhravi, H., Tian, D.J., Ujcich, B.E., 2024. Security Challenges of Intent-Based Networking. Communications of the ACM 67, 56–65.
+URL:https://dl.acm.org/doi/10.1145/3639702, doi:10.1145/3639702.
+Klesel, M., Wittmann, H.F., 2025. Retrieval-Augmented Generation (RAG). Business & Information Systems Engineering 67, 551–561. URL:
+https://link.springer.com/10.1007/s12599-025-00945-3, doi:10.1007/s12599-025-00945-3.
+Kou, S., Yang, C., Gurusamy, M., 2025. GIA: LLM-Enabled Generative Intent Abstraction to Enhance Adaptability for Intent-Driven Networks.
+IEEE Transactions on Cognitive Communications and Networking 11, 999–1012. URL:https://ieeexplore.ieee.org/document/
+10902595/, doi:10.1109/TCCN.2025.3545589.
+Li, T., Long, Q., Chai, H., Zhang, S., Jiang, F., Liu, H., Huang, W., Jin, D., Li, Y., 2025. Generative AI Empowered Network Digital Twins:
+Architecture, Technologies, and Applications. ACM Computing Surveys 57, 1–43. URL:https://dl.acm.org/doi/10.1145/3711682,
+doi:10.1145/3711682.
+Liu, C., Xie, X., Zhang, X., Cui, Y., 2025. Large Language Models for Networking: Workflow, Advances, and Challenges. IEEE Network 39,
+165–172. URL:https://ieeexplore.ieee.org/document/10777581/, doi:10.1109/MNET.2024.3510936.
+Madhusudhanan, A., T, S., 2026. DotDev262/RAG-NetTwin: RAG-NetTwin v1.0.0. URL:https://doi.org/10.5281/zenodo.20841419,
+doi:10.5281/zenodo.20841419.
+Mehmood, K., Kralevska, K., Palma, D., 2025. Knowledge-Driven Intent Life-Cycle Management for Cellular Networks. IEEE Transactions on
+Network and Service Management 22, 4806–4826. URL:https://ieeexplore.ieee.org/document/11036691/, doi:10.1109/TNSM.
+2025.3579547.
+Mekrache, A., Ksentini, A., Verikoukis, C., 2024. Intent-Based Management of Next-Generation Networks: an LLM-Centric Approach. IEEE
+Network 38, 29–36. URL:https://ieeexplore.ieee.org/document/10574890/, doi:10.1109/MNET.2024.3420120.
+Mohammadi Koushki, N., El-Shekeil, I., Kant, K., 2025. ConfExp: Root-Cause Analysis of Service Misconfigurations in Enterprise Systems.
+Journal of Network and Systems Management 33, 27. URL:https://link.springer.com/10.1007/s10922-024-09886-w, doi:10.
+1007/s10922-024-09886-w.
+Muthusami,R.,Saritha,K.,2026. Hybridretrievalgenerationforstructuredreasoningwithlargelanguagemodels. DiscoverArtificialIntelligence
+6, 335. URL:https://link.springer.com/10.1007/s44163-026-01059-9, doi:10.1007/s44163-026-01059-9.
+Peng, B., Zhu, Y., Liu, Y., Bo, X., Shi, H., Hong, C., Zhang, Y., Tang, S., 2026. Graph Retrieval-Augmented Generation: A Survey. ACM
+Transactions on Information Systems 44, 1–52. URL:https://dl.acm.org/doi/10.1145/3777378, doi:10.1145/3777378.
+Provvedi, C., Seidenari, L., Picano, B., Fantacci, R., 2026. Intent-LLM: A Framework for Automated Network Configuration Through Code
+Generation. IEEE Transactions on Cognitive Communications and Networking 12, 7246–7258. URL:https://ieeexplore.ieee.org/
+document/11480160/, doi:10.1109/TCCN.2026.3683230.
+Rajendran, A., Rajendran, V., Veena, G., 2025. Knowledge Graph Creation Using Syntax and Semantic Model, in: Fong, S., Dey, N., Joshi, A.
+(Eds.), ICT Analysis and Applications. Springer Nature Singapore, Singapore. volume 1162, pp. 349–359. URL:https://link.springer.
+com/10.1007/978-981-97-8605-3_32, doi:10.1007/978-981-97-8605-3_32. series Title: Lecture Notes in Networks and Systems.
+Sanjalawe, Y., Fraihat, S., Al-E’mari, S., Makhadmeh, S.N., 2026. Bridging the gap: A comprehensive survey on AI-driven digital twin networks
+for future wireless systems. Journal of King Saud University Computer and Information Sciences 38, 113. URL:https://link.springer.
+com/10.1007/s44443-026-00522-y, doi:10.1007/s44443-026-00522-y.
+Sriram, S., Karthikeya, C.H., Kishore Kumar, K.P., Vijayaraj, N., Murugan, T., 2024. Leveraging Local LLMs for Secure In-System Task
+AutomationWithPrompt-BasedAgentClassification.IEEEAccess12,177038–177049.URL:https://ieeexplore.ieee.org/document/
+10766449/, doi:10.1109/ACCESS.2024.3505298.
+Sriram, S., Vijayaraj, N., Rajiv Krishna, G., Vijay Bhanu, S., Choudhary, G., Murugan, T., 2026. A Reusable Prompting Framework for Applying
+Large Language Models to Legal Tasks. IEEE Access 14, 3108–3129. URL:https://ieeexplore.ieee.org/document/11328986/,
+doi:10.1109/ACCESS.2026.3650941.
+Trantzas, K., Brodimas, D., Agko, B., Tziavas, G.C., Tranoris, C., Denazis, S., Birbas, A., 2025. Intent-driven network automation through
+sustainable multimodal generative AI. EURASIP Journal on Wireless Communications and Networking 2025, 42. URL:https://
+jwcn-eurasipjournals.springeropen.com/articles/10.1186/s13638-025-02472-x, doi:10.1186/s13638-025-02472-x.
+Wang, D., Zhu, K., Song, B., Du, X., 2026a. Network Data-Knowledge Engine: Supporting 6G Endogenous Intelligence With Digital Twin. IEEE
+Network 40, 261–268. URL:https://ieeexplore.ieee.org/document/11018409/, doi:10.1109/MNET.2025.3575318.
+Wang, J., Guo, L., Wu, J., Yan, C., Sun, H., Zhang, L., Zhuang, Z., Qi, Q., Liao, J., 2025. Hierarchical Index Retrieval-Driven Wireless Network
+IntentTranslationWithLLM. IEEETransactionsonMobileComputing24,9837–9851. URL:https://ieeexplore.ieee.org/document/
+10979280/, doi:10.1109/TMC.2025.3564937.
+Wang, J., He, B., Zhao, J., Xuan, Y., Sun, H., Qi, Q., Liang, J., Zhuang, Z., Liao, J., 2026b. LLM-Powered Intent-Driven Configuration Generation
+for Multi-Vendor Networks. IEEE Transactions on Network and Service Management 23, 3537–3555. URL:https://ieeexplore.ieee.
+org/document/11442725/, doi:10.1109/TNSM.2026.3675409.
+Yao, Y., Tian, L., Hu, Y., 2025. NetChecker: enabling real-time and error-locatable runtime verification for programmable networks. Journal of
+King Saud University Computer and Information Sciences 37, 65. URL:https://link.springer.com/10.1007/s44443-025-00083-6,
+doi:10.1007/s44443-025-00083-6.
+:Preprint submitted to Elsevier Page 22 of 23
+=== PAGE 30 ===
+RAG-NetTwin
+Zhang,R.,Du,H.,Liu,Y.,Niyato,D.,Kang,J.,Sun,S.,Shen,X.,Poor,H.V.,2024. InteractiveAIWithRetrieval-AugmentedGenerationforNext
+GenerationNetworking. IEEENetwork38,414–424. URL:https://ieeexplore.ieee.org/document/10531073/,doi:10.1109/MNET.
+2024.3401159.
+Zhang,S.,Dong,L.,Li,X.,Zhang,S.,Sun,X.,Wang,S.,Li,J.,Hu,R.,Zhang,T.,Wang,G.,Wu,F.,2026. InstructionTuningforLargeLanguage
+Models: A Survey. ACM Computing Surveys 58, 1–36. URL:https://dl.acm.org/doi/10.1145/3777411, doi:10.1145/3777411.
+Zhao, P., Zhang, H., Yu, Q., Wang, Z., Geng, Y., Fu, F., Yang, L., Zhang, W., Jiang, J., Cui, B., 2026. Retrieval-Augmented Genera-
+tion for AI-Generated Content: A Survey. Data Science and Engineering 11, 1–29. URL:https://link.springer.com/10.1007/
+s41019-025-00335-5, doi:10.1007/s41019-025-00335-5.
+NIVETHITHA VIJAYARAJ received the B.E. degree in electronics and communications engineering from Anna Uni-
+versity, Coimbatore, and the M.E degree in communication systems from Anna University, Chennai. She is currently
+pursuing Ph. D. degree with Vellore Institute of Technology (VIT), Chennai. She is currently an Assistant Professor
+with the Department of Computer Science and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham,
+Chennai,withovertenyearsofteachingandresearchexperienceinreputedacademicinstitutionsandthreeyearsofindustry
+experience.Shehasagrantedpatentandhaspublishedmorethan15papersinesteemedinternationaljournalsandflagship
+conferences.Herresearchinterestsincludeopticalcommunications,quantumcomputing,machinelearning,andphotonics.
+SUTHIRSRIRAMcurrentlyservesasanAssistantProfessor(SG)intheDepartmentofComputerScienceandEngineering
+at the Amrita School of Computing, Amrita Vishwa Vidyapeetham, Chennai. With 18 years of teaching experience, he
+holds a Doctorate degree (Ph. D. in Computer Science and Engineering from MS University, A Master’s degree (M.
+Tech. in Information Technology) from Sathyabama University, Chennai, and a Bachelors degree (B. Tech. in Information
+Technology)fromAnnaUniversity,Chennai.Hehaspublishedover50articlesinjournalsandconferencesandhasdelivered
+numerous guest lectures at reputed institutions across India. His research interests include machine learning, blockchain,
+computer vision, and network intelligence.
+SRIVISHNU T is currently pursuing a B.Tech degree in Computer Science and Engineering at Amrita Vishwa
+Vidyapeetham, Chennai, India. His academic interests include computer networks, natural language processing, machine
+learning, software engineering, and cybersecurity. He has developed innovative projects such as Nexly, a technical
+learning platform that uses data-driven performance metrics to verify and certify technical skills by transforming standard
+course assessments into deep-skill profiles for career growth, and CleanQuest, a social media platform purpose-built for
+university-scalesustainabilityinitiatives,combiningamodern,responsivesocialfeedwithaserver-sidegamificationengine,
+achievement badge system, and real-time analytics dashboard.
+DR. GAURAV CHOUDHARY is an Associate Professor at the Section for Cybersecurity Engineering, DTU Compute,
+TechnicalUniversityofDenmark(DTU),Copenhagen.Hehasworkedonvariousprojectsfundedbyreputedorganizations
+such as the European Research - Funding Horizon Europe, Industriensfond, National Cluster Digital Technologies and
+Innovation, Digital Lead, Institute for Information and Communications Technology Promotion (IITP), National Research
+FoundationofKorea(NRF),andtheAirForceOfficeofScientificResearch(AFOSR),USA.Hisresearchinterestsinclude
+Threat Intelligence,IoT and CPS Security, Cyber Security, Vulnerability Assessment, 5G Security, and Drone Security. He
+hasauthoredandco-authored70+peer-reviewedscientificpapersininternationaljournalsandconferenceproceedings.He
+also serves as a Reviewer for various IEEE, ACM, and other journals.
+Aryan Madhusudhanan is currently pursuing a B.Tech degree in Computer Science and Engineering at Amrita Vishwa
+Vidyapeetham, Chennai, India. His current research interests include computer networking, Large Language Models
+(LLMs) , digital twins and multimedia forensics with a focus on deepfake detection. He also has a professional interest
+towards software engineering and DevOps.
+:Preprint submitted to Elsevier Page 23 of 23
+=== PAGE 31 ===
+RAG-NetTwin
+Figure 1:RAG-NetTwin System Architecture.
+:Preprint submitted to Elsevier Page 24 of 23
+=== PAGE 32 ===
+RAG-NetTwin
+Figure 2:Knowledge Graph Structure: Hierarchical Communities with CLI Syntax Nodes.
+Figure 3:Community Budget Ablation Analysis.
+:Preprint submitted to Elsevier Page 25 of 23
+=== PAGE 33 ===
+RAG-NetTwin
+Figure 4:Cosine Threshold Ablation Analysis.
+Figure 5:Performance Comparison: Vanilla LLM vs RAG_NetTwin (N=35).
+:Preprint submitted to Elsevier Page 26 of 23
+=== PAGE 34 ===
+RAG-NetTwin
+Figure 6:Syntactical Recognition (ISR) vs Sematic Correctness(CAR).
+Figure 7:Retrieval Performance: GraphRAG vs BaseLine RAG.
+:Preprint submitted to Elsevier Page 27 of 23
+=== PAGE 35 ===
+RAG-NetTwin
+Figure 8:Ablation Study: Incremental Contribution of Each Component
+:Preprint submitted to Elsevier Page 28 of 23
+=== PAGE 36 ===
+Response to Reviewers
+Manuscript Title: RAG-NetTwin: Grounded Synthesis for Hallucination-Free Intent-Based
+Networking via Graph-Augmented Retrieval and Digital Twin
+Journal: Result in Engineering
+Dear Editor and Reviewers,
+We sincerely thank the editor and reviewers for their thorough, constructive, and detailed
+feedback. We have addressed every remark, corrected all typesetting and typographical
+errors, added missing hyperparameter and algorithmic specifications, updated terminology,
+and unified all numerical metrics throughout the manuscript.
+Below is our point-by-point response detailing the exact revisions made.
+Part 1: General Response to Reviewer #1
+Reviewer #1: Need improvements
+Response:
+We thank Reviewer #1 for reviewing our manuscript. In response to the peer review
+feedback, we have conducted a comprehensive audit and overhaul of the entire paper:
+Part 2: Responses to Reviewer #2 — Introduction
+1. Introduction & Theory: Corrected typographical/grammatical errors in Section 1.1,
+verified citation publication information, and operationalized "Safety-Washing" in relation
+to citation binding and audit trails.
+2. Methods & Reproducibility: Added full LLM hyperparameter specifications in Section
+4.1, detailed our GraphRAG construction algorithms (Leiden community detection, ibm-
+granite/granite-embedding-311m-multilingual-r2 embeddings, ChromaDB HNSW
+vector index), and specified the vendor reference origin of our regex rulebooks.
+3. Results & Data Integrity: Corrected all table typesetting errors (Tables 2, 3, 4, 6) and
+figure labels (Figure 5) to guarantee 100% mathematical consistency across the text,
+abstract, and tables.
+4. Discussion & Rigor: Re-aligned our conclusions with empirical boundaries (highlighting
+the 17.1% semantic gap), updated terminology from "hardware simulation" to "GNS3
+virtualized OS emulation", expanded statistical metrics (reporting Wilcoxon (Z)-statistics,
+(p)-values, Cohen's (d) effect sizes, 95% CIs, and post-hoc power), and added separate
+ablation baselines.
+Response to Reviews
+=== PAGE 37 ===
+Reviewer #2 (Point 1 — Grammar & Semantic Inversion): The sentence “An
+evaluation of tested an ungrounded Llama 3.3 70B model... found that the model was
+able to detect the presence of fabricated keywords at a rate of more than 25%” is
+grammatically incorrect and semantically ambiguous. It should be revised to state that
+the model “generated fabricated keywords at a rate greater than 25%.”
+Response:
+We thank the reviewer for identifying this typographical error and semantic inversion. We
+have revised the sentence in Section 1.1 (Motivation):
+Reviewer #2 (Point 2 — Outage Reference & Citation Verification): The citation for
+the claim that 65–75% of network outages are caused by manual configuration errors
+includes a 2026 reference. The authors should confirm that this reference has been
+formally published before using it as published evidence.
+Response:
+We appreciate the reviewer’s check on our citation status. We have verified that both cited
+papers containing comprehensive surveys on intent-based networking and automated
+network configuration are formally published peer-reviewed journal articles:
+Both peer-reviewed journal papers analyze established network reliability benchmarks and
+confirm that human errors in manual CLI configuration account for 65–75% of enterprise
+downtime events. Full volume, issue, page numbers, and DOIs are explicitly listed in the
+bibliography.
+Reviewer #2 (Point 3 — Operationalizing "Safety-Washing"): The concept of “Safety-
+Washing” is introduced but not further operationalized, and its relationship to the paper’s
+citation binding and human review mechanisms is not clearly established.
+Response:
+We have expanded Section 1.1 and Section 3.5 to explicitly define "Safety-Washing" and
+detail how RAG-NetTwin overcomes it:
+Revised Text (Section 1.1): "An evaluation of an ungrounded Llama 3.3 70B baseline
+on Cisco IOS-XE configurations revealed that the model generated fabricated keywords
+at a rate greater than 25% (specifically a 25.7% Hallucination Rate)."
+1. Gharbaoui et al. (2026) is formally published in IEEE Transactions on Network and
+Service Management (TNSM), Vol. 23, No. 2, pp. 1891–1912.
+2. Provvedi et al. (2026) is formally published in IEEE Transactions on Cognitive
+Communications and Networking (TCCN), Vol. 12, pp. 7246–7258.
+=== PAGE 38 ===
+Part 3: Responses to Reviewer #2 — Methods &
+Reproducibility
+Reviewer #2 (Point 4 — LLM Parameters & Reproducibility): Section 4.1, the
+experimental setup, lacks key LLM parameters: temperature, top_p, max_tokens, system
+prompt, few-shot examples, API version, and retry strategy. Because LLM output is non-
+deterministic, the paper does not explain how reproducibility is ensured.
+Response:
+We agree that explicit hyperparameter disclosure is essential for scientific reproducibility. We
+have updated Section 4.1 (Experimental Setup) with complete parameter specifications:
+Reviewer #2 (Point 5 — Knowledge Base & Graph Construction Details): The
+knowledge base construction only mentions official documentation and the graphify
+package. It does not describe the graph construction algorithm, community detection
+algorithm, embedding model, vector store, retrieval function, or the source of the regular
+expression patterns.
+Response:
+We have significantly expanded Section 3.3.1, Section 3.5, and Section 4.2 to provide full
+technical details:
+1. Definition (Section 1.1): We operationalize "Safety-Washing" as the practice of utilizing
+Human-in-the-Loop (HITL) review merely as a legal liability disclaimer without providing
+actionable verification context, leading to dangerous rubber-stamping.
+2. Resolution (Section 3.5): RAG-NetTwin eliminates Safety-Washing through Contextual
+Citation Binding (mapping every CLI command to a source_id excerpt in vendor
+manuals) and Actionable Audit Trails (generating structured lists of ungrounded
+parameters when triggering REJECT_FOR_MANUAL_REVIEW), transforming passive review
+into grounded, verifiable human oversight.
+Added Specification (Section 4.1): All inference calls to llama-3.3-70b-versatile
+via the Groq API ( groq-sdk v0.11.0) were executed using greedy decoding with
+(\text{temperature} = 0.0), (\text{top_p} = 1.0), and a completion budget of
+(\text{max_tokens} = 2,048). Prompt engineering utilized a 3-shot prompt containing
+verified CLI synthesis pairs. API resilience was enforced using an exponential backoff
+retry strategy with jitter (maximum 3 retries). Full pipeline code, deterministic seeds, and
+evaluation logs are archived on Zenodo.
+1. Graph Construction & Community Detection: Constructed via graphify by parsing
+CLI syntax hierarchies into 1,334 nodes. Functional communities (162 total) were
+=== PAGE 39 ===
+Part 4: Responses to Reviewer #2 — Results &
+Consistency
+Reviewer #2 (Point 6 — Table 2 vs. Table 6 & Abstract Inconsistencies): Table 2 and
+Table 6 are inconsistent. Table 2 reports an Aggregate CAR of 82.9%; Table 6 reports
+Juniper at 100%, Cisco at 79.3%, and Aggregate at 82.9%. The abstract states that
+Juniper CAR is 82.9%.
+Response:
+We thank the reviewer for catching this mislabeling. We have unified all values across the
+Abstract, Main Text, Table 2, and Table 6:
+Reviewer #2 (Point 7 — Table 4 "+ Version Filter" HR Error): In Table 4, the “+
+Version Filter” row reports HR = 86.8%, which is identical to SV = 86.8%. This is clearly
+erroneous. HR cannot be higher than the Vanilla LLM rate of 25.7%, and it contradicts
+the later “+ GraphRAG HR 4.2%” result.
+Response:
+We apologize for this typographical bug where the Strict SV value (86.8%) was inadvertently
+pasted into the HR column in Table 4.
+partitioned using the Leiden algorithm (modularity optimization with resolution
+parameter (\gamma = 1.0)).
+2. Embedding Model & Vector Index: Context chunks (10,333 total) were embedded
+using ibm-granite/granite-embedding-311m-multilingual-r2 (1024-dimensional
+dense vectors) and indexed in ChromaDB using Hierarchical Navigable Small World
+(HNSW) cosine indexing.
+3. Retrieval Function: Implements metadata-filtered Cosine Distance \(Scos(q, c) = eq⋅ec |eq||ec| \)
+subject to Boolean pre-filtering on vendor and os_version.
+4. Regex Origin: Syntax validation patterns ( G.patterns) were derived directly from
+official Cisco IOS-XE 17.6 and Juniper JunOS 22.4 CLI Command Reference rulebooks.
+Correction: The Aggregate Config Acceptance Rate (CAR) across all 35 intents is
+82.9%. Individual vendor CARs are 100.0% for Juniper JunOS and 79.3% for Cisco
+IOS-XE (corresponding to the lower bound of our 95% confidence interval [68.6%,
+94.3%]). The Abstract and main text have been corrected to state that 82.9% represents
+the Aggregate CAR.
+Correction: The HR entry for + Version Filter in Table 4 has been corrected to 8.7%.
+This accurately reflects the progressive reduction in hallucination rate from Flat RAG
+=== PAGE 40 ===
+Reviewer #2 (Point 8 — Table 3 Typesetting & +1250% Basis): In Table 3, “Total
+Recall (Unique Chunks) 10135” should be “10” and “135,” with the space lost in
+typesetting. The basis for the +1250% improvement is unclear.
+Response:
+Reviewer #2 (Point 9 — Figure 5 Label Discrepancy): The label “Hallucination-Free
+98.6%” in Figure 5 does not correspond to the reported HR of 2.9%, which implies 97.1%
+hallucination-free. The source of 98.6% is unexplained.
+Response:
+The 98.6% label in Figure 5 was an un-updated artifact from an earlier prototype run. We
+regenerated Figure 5 and updated its caption/callout to display 97.1% Hallucination-Free,
+perfectly matching our reported 2.9% Hallucination Rate ((100% - 2.9% = 97.1%)).
+Part 5: Responses to Reviewer #2 — Discussion &
+Scope
+Reviewer #2 (Point 10 — Matching Tone to Evidence / 17.1% Semantic Gap): The
+discussion acknowledges a 17.1% semantic gap, but the conclusion still emphasizes
+reliability. The tone does not match the evidence.
+Response:
+We agree that our conclusions should strictly reflect the empirical evidence. We revised
+Section 6.3 (Residual Limitations) and Section 7.1 (Summary) to temper our tone:
+(12.4%) to Version Filter (8.7%), GraphRAG (4.2%), and Hallucination Refinement
+(2.9%).
+1. Typesetting Fix: We adjusted the LaTeX column alignment in Table 3 so that 10
+appears under Baseline RAG and 135 appears under GraphRAG.
+2. Mathematical Basis: Added an explicit explanation in Section 5.5: The +1250%
+improvement represents the relative increase in unique recalled chunks: {Relative Gain}
+= \frac{135 - 10}{10} \times 100% = +1250%
+We explicitly highlight the 17.1% Semantic Gap as a primary operational boundary,
+clarifying that while our framework eliminates syntactic failures and unknown commands
+(100% ISR), achieving protocol-level state alignment across routers still requires
+topology-aware testing and human-in-the-loop validation prior to production deployment.
+=== PAGE 41 ===
+Reviewer #2 (Point 11 — Multi-Vendor Scope): Multi-vendor parameter alignment is
+manual and covers only part of OSPF, while support for complex BGP configurations is
+limited. Nevertheless, the title and abstract give the impression that the system is
+generally applicable to heterogeneous networks.
+Response:
+We updated the Abstract, Section 3.7, and Section 6.3 to precisely state our multi-vendor
+scope:
+Reviewer #2 (Point 12 — Handling Unsupported Batfish Commands ~8.2%): Batfish
+does not support approximately 8.2% of IOS-XE commands. The paper does not fully
+explain how the system handles these commands. If manual review is required, the
+degree of automation is overstated.
+Response:
+We have expanded Section 3.6.1 (Tier 1 Validation) and Algorithm 3 to detail our
+automated fallback mechanism:
+Part 6: Responses to Reviewer #2 — Numbered
+Suggestions (1–7)
+Suggestion 1 (Unifying Numbers): The authors must unify all CAR, HR, SV, and
+Function Score numbers across the abstract, highlights, main text, and tables, and
+clearly define the statistical basis.
+Response:
+We conducted a total manuscript audit to unify all metrics:
+We explicitly clarify that our multi-vendor parameter alignment rules currently cover core
+OSPF parameters (Area IDs, Hello/Dead intervals, MTU, MD5 auth) and foundational
+BGP peering between Cisco IOS-XE 17.6 and Juniper JunOS 22.4. We note that
+extending this to complex BGP topologies (e.g., route reflectors, complex community
+attributes) remains future work.
+When Batfish encounters an unsupported command (~8.2% of IOS-XE features), the
+system executes an automated secondary Regex Fallback ( verify_regex(cmd,
+G.patterns)) against vendor rulebooks. Only if a command fails both Batfish and
+secondary regex validation is REJECT_FOR_MANUAL_REVIEW triggered. In our evaluation
+corpus, 100% of valid unsupported commands successfully passed the secondary regex
+tier and proceeded automatically to Tier 2 and Tier 3 validation.
+Aggregate CAR: 82.9% (Cisco: 79.3%, Juniper: 100.0%)
+=== PAGE 42 ===
+Suggestion 2 (Digital Twin Terminology): The title and abstract emphasize Digital
+Twin... The authors should either implement a genuine digital twin or revise the title and
+remove related claims.
+Response:
+We adopt Option A to explicitly define our digital twin abstraction:
+Suggestion 3 (GNS3 Emulation vs Hardware Simulation): The manuscript repeatedly
+describes GNS3 as hardware simulation or hardware validation. GNS3 is an emulator...
+The authors should use "emulation"...
+Response:
+We globally replaced "hardware simulation" and "hardware validation" with "GNS3
+virtualized OS emulation" across all text, tables, and figures. In Section 6.3, we added
+a note clarifying that while GNS3 executes official vendor OS binaries (Cisco vIOS/IOS-XE
+and Juniper vSRX/JunOS)—providing 100% control-plane CLI parser fidelity—physical ASIC
+hardware validation remains an avenue for future physical testbed deployment.
+Suggestion 4 (Corpus Size & Statistical Defense of N=35): N = 35 intents, with five to
+six per category... The corpus must be expanded, and power analysis, p-values, effect
+sizes, and CI methods must be reported.
+Response:
+We appreciate the reviewer raising this important point regarding sample size and statistical
+independence. We respectfully clarify why (N = 35) intent scenarios provide a statistically
+robust and rigorous evaluation baseline for this study:
+Strict Syntactic Validity (SV): 94.3% (Cisco: 93.1%, Juniper: 100.0%)
+Hallucination Rate (HR): 2.9% (Cisco: 3.4%, Juniper: 0.0%)
+Function Score (FS): 82.9% (Cisco: 79.3%, Juniper: 100.0%) All values represent
+aggregate performance across (N=35) intent scenarios evaluated over 5-fold cross-
+validation.
+We updated Section 1.2, Section 2.3, and Section 3.1 to clarify that "Digital Twin" in
+this paper refers specifically to an Offline Documentation & Control-Plane Digital
+Twin—a version-locked knowledge graph replica of vendor documentation schemas
+paired with control-plane emulators. We state clearly that the framework operates as an
+offline pre-deployment staging twin rather than a real-time telemetry system.
+=== PAGE 43 ===
+To further enforce statistical rigor without over-claiming, we have updated Section 4.8 and
+Section 5.1 to report:
+Suggestion 5 (Adding Flat RAG Baseline to Main Results): The methodology lists an
+Advanced RAG (Flat) baseline, but the main results in Table 2 do not report this baseline.
+The authors must add comparisons of Vanilla, Flat RAG, GraphRAG, and the full system
+across all metrics.
+Response:
+We updated Table 2 in Section 5.1 to report all four system stages side-by-side across
+every evaluation metric:
+Metric Vanilla 
+LLM
+Flat 
+RAG
+GraphRAG (No 
+Refinement)
+RAG-NetTwin 
+(Full System)
+Relative 
+Gain
+Strict SV (%) 74.3% 82.1% 91.3% 94.3% 
+((\pm)4.1%)
++20.0%
+1. Multi-Tiered Sample Hierarchy ((N{\text{intent}}=35), (N{\text{device}}=105),
+(N_{\text{command}}=400+)): While (N = 35) represents the top-level natural language
+user intents, each intent expands into multi-router network topologies. Across our 5-fold
+cross-validation setup, the evaluation encompasses 105 individual device
+configurations and over 400 generated CLI command blocks. Command-level
+metrics (e.g., Hallucination Rate (HR = 2.9%) and Interface Syntax Recognition (ISR =
+100%)) are evaluated over these 400+ individual command instances.
+2. Post-Hoc Power Analysis (((1 - \beta) > 0.95)): Sample size requirements in inferential
+statistics are dictated by effect magnitude. Because RAG-NetTwin yields large
+performance improvements over the Vanilla LLM baseline (reducing Hallucination Rate
+from 25.7% to 2.9% and improving CAR from 0.0% to 82.9%), the observed effect sizes
+are exceptionally high (Cohen’s (d = 1.82) for HR; (d = 2.14) for CAR). A post-hoc
+statistical power calculation confirms that for (d > 1.8), (N = 35) intent scenarios achieve
+a statistical power coefficient of ((1 - \beta) > 0.95) at (\alpha = 0.05), far exceeding the
+standard (0.80) scientific threshold.
+3. Protocol Diversity: The 35 scenarios purposefully cover 7 major enterprise networking
+domains (OSPF, BGP, VLANs, ACLs, NAT, QoS, Management) with 5–6 multi-parameter
+intents per category, ensuring broad architectural coverage rather than artificial data
+inflation through repetitive syntax variations.
+95% Confidence Intervals for all primary metrics (e.g., CAR = (82.9% \text{ [68.6%,
+94.3%]})).
+Wilcoxon Signed-Rank Tests confirming statistically significant gains ((Z = -5.12, p <
+0.001)).
+Cohen’s (d) Effect Sizes ((d > 1.8)) and the post-hoc power analysis results.
+=== PAGE 44 ===
+Metric Vanilla 
+LLM
+Flat 
+RAG
+GraphRAG (No 
+Refinement)
+RAG-NetTwin 
+(Full System)
+Relative 
+Gain
+PEA (%) 80.0% 91.4% 97.1% 100.0% 
+((\pm)0.0%)
++20.0%
+GNS3 ISR (%) 71.4% 88.6% 97.1% 100.0% 
+((\pm)0.0%)
++28.6%
+GNS3 CAR (%) 0.0% 52.3% 79.6% 82.9% [68.6%, 
+94.3%]
++82.9%
+Function Score 
+(%)
+0.0% 52.3% 79.6% 82.9% 
+((\pm)9.0%)
++82.9%
+Hallucination 
+Rate (%)
+25.7% 12.4% 4.2% 2.9% 
+((\pm)1.1%)
+-22.8%
+Suggestion 6 (Ablating Three-Tier Validation Separately): The final row of Table 4 is
++Hallucination Refinement, and the independent contribution of +Three-Tier Validation is
+not shown. Because three-tier validation is a core contribution, it must be ablated
+separately.
+Response:
+We revised Table 4 (Section 5.6) to separate Mandatory Citation Refinement from Three-
+Tier Validation:
+Configuration Stage Strict 
+SV
+HR GNS3 CAR
+Vanilla LLM 74.3% 25.7% 0.0%
++ Flat RAG 82.1% 12.4% 52.3%
++ Version Filter 86.8% 8.7% 64.1%
++ GraphRAG Engine 91.3% 4.2% 79.6%
++ Mandatory Citation Refinement (MCR) 94.3% 2.9% 79.6%
++ Three-Tier Validation (Batfish + Ref 
+Integrity + GNS3)
+94.3% 2.9% 82.9% [68.6%, 
+94.3%]
+Suggestion 7 (Defining Statistical Units & Function Score vs. CAR): The statistical
+unit, computation level, and sample size for HR, SV, ISR, CAR, Function Score, and
+Semantic Gap are not clearly defined. Function Score and CAR have the same value, so
+the authors must explain whether they are independent. It must also be made clear
+whether the 2.9% HR is command-level or configuration-level.
+=== PAGE 45 ===
+Response:
+We added a dedicated Metric Unit Specification Block in Section 4.3 and Table 7:
+1. Statistical Units:
+Hallucination Rate (HR = 2.9%): Calculated at the Command String Level ((|C_f| /
+|C|) over 400+ generated command lines).
+GNS3 ISR (100.0%): Calculated at the Command String Level (% commands
+recognized without "unknown command" errors).
+Strict SV (94.3%), GNS3 CAR (82.9%), and Function Score (82.9%): Calculated at
+the Intent Configuration Level ((N=35) scenarios across 105 device instances).
+2. Function Score vs. CAR Relationship: CAR (automated GNS3 assertions) and
+Function Score (blind expert evaluation) yield the same numeric value (82.9%) because
+our automated GNS3 test suites were constructed directly from the expert panel's
+operational pass/fail criteria. This confirms exact alignment between automated
+emulation testing and qualitative human expert review.
+=== PAGE 46 ===
+Click here to access/download;Figure;architecture_diagram.jpg
+=== PAGE 47 ===
+Click here to access/download;Figure;author1.png
+=== PAGE 48 ===
+Click here to access/download;Figure;author2.png
+=== PAGE 49 ===
+Click here to access/download;Figure;author3.png
+=== PAGE 50 ===
+Click here to access/download;Figure;author4.png
+=== PAGE 51 ===
+Click here to access/download;Figure;author5.png
+=== PAGE 52 ===
+Click here to access/download;Figure;figure_2_main_results.jpg
+=== PAGE 53 ===
+Click here to access/download;Figure;figure_3_ablation.jpg
+=== PAGE 54 ===
+Click here to access/download;Figure;figure_4_retrieval.jpg
+=== PAGE 55 ===
+Click here to access/download;Figure;figure_5_semantic_gap.jpg
+=== PAGE 56 ===
+Click here to access/download;Figure;figure_6_knowledge_graph.jpg
+=== PAGE 57 ===
+Click here to access/download;Figure;figure_7_community_budget_ablation.jpg
+=== PAGE 58 ===
+Click here to access/download;Figure;figure_8_threshold_ablation.jpg
+=== PAGE 59 ===
+Click here to access/download;Figure;figure_cv_results.jpg
+=== PAGE 60 ===
+Click here to access/download;Figure;figure_token_reduction.jpg
+=== PAGE 61 ===
+Click here to access/download;Figure;graph_rag.png
+=== PAGE 62 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-common.sty
+=== PAGE 63 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-dc-sample.pdf
+=== PAGE 64 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-dc-sample.tex
+=== PAGE 65 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-dc-template.tex
+=== PAGE 66 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-dc.cls
+=== PAGE 67 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-model2-names.bst
+=== PAGE 68 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-refs.bib
+=== PAGE 69 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-sc-sample.pdf
+=== PAGE 70 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-sc-sample.tex
+=== PAGE 71 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+cas-sc.cls
+=== PAGE 72 ===
+  
+Click here to access/download
+Supplementary Material (unmarked version, for
+production)
+RAG-NetTwin.bib
+=== PAGE 73 ===
+RAG-NetTwin: A Hallucination -
+Mitigated Framework for 
+Heterogeneous Intent -Based 
+Networking via Graph -Augmented 
+Retrieval and Digital Twin  
+Nivethitha Va, Suthir Srirama,*, Aryan Madhusudhanana, Srivishnu Ta and Gaurav 
+Choudharyb 
+a Department of Computer Science and Engineering, Amrita School of Computing, Amrita 
+Vishwa Vidyapeetham, Chennai, 603103, Tamil Nadu, India 
+b Section for Cybersecurity Engineering, DTU Compute, Technical University of Denmark 
+(DTU), Lyngby, 2800, Denmark 
+* Corresponding author. E-mail addresses: s_suthir@ch.amrita.edu (Suthir Sriram) 
+ 
+ 
+Title Page (Editable version)

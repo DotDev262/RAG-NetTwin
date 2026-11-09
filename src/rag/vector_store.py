@@ -36,11 +36,11 @@ from pathlib import Path
 from typing import Any, cast
 
 import chromadb
-import networkx as nx  # type: ignore
+import networkx as nx
 from chromadb.config import Settings
 from chromadb.utils import embedding_functions
-from networkx.readwrite import json_graph  # type: ignore
-from rank_bm25 import BM25Okapi  # type: ignore
+from networkx.readwrite import json_graph
+from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
 
 from src.config import settings
@@ -340,8 +340,8 @@ class VectorStore:
                 return
 
             tokenized_corpus: list[list[str]] = []
-            ids: list[str] = cast(list[str], all_data.get("ids") or [])
-            documents: list[str] = cast(list[str], all_data.get("documents") or [])
+            ids: list[str] = all_data.get("ids") or []
+            documents: list[str] = all_data.get("documents") or []
             metadatas: list[dict[str, Any]] = cast(
                 list[dict[str, Any]], all_data.get("metadatas") or []
             )

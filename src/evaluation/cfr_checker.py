@@ -2,7 +2,7 @@ import json
 import re
 from typing import Any
 
-from ciscoconfparse import CiscoConfParse  # type: ignore
+from ciscoconfparse import CiscoConfParse
 
 from src.utils import setup_logger
 

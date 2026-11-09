@@ -1,0 +1,18 @@
+[tasks."eval:full"]
+description = "Run full 75-intent evaluation with GNS3 emulation in parallel pipelined mode"
+run = "uv run python run_paper_eval.py --run-gns3 --parallel"
+
+[tasks."eval:frr"]
+description = "Run 10-intent FRRouting & Tri-Vendor evaluation with GNS3 emulation in parallel pipelined mode"
+run = "uv run python run_paper_eval.py --start 65 --limit 10 --run-gns3 --parallel"
+
+[tasks."eval:static"]
+description = "Run full 75-intent static Batfish verification only (no GNS3)"
+run = "uv run python run_paper_eval.py --parallel"
+
+[tasks."eval:analysis"]
+description = "Generate paper statistics and journal figures"
+run = [
+  "uv run python paper-analysis/statistical_analysis.py",
+  "uv run python paper-analysis/generate_paper_figures.py"
+]

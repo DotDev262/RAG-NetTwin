@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from opendataloader_pdf import convert  # type: ignore
+from opendataloader_pdf import convert
 
 from src.utils import setup_logger
 

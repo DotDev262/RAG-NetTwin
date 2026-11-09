@@ -6,7 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, cast
 
-import dspy  # type: ignore
+import dspy
 from langchain_core.prompts import ChatPromptTemplate
 
 from src.llm import LLMProvider
@@ -530,19 +530,39 @@ Populate the 'requirements' list with any relevant constraints.
                 device.os_version = metadata.get("os_version", device.os_version)
             else:
                 # No inventory match - use LLM-detected values or smart defaults
+                dname_lower = (device.name or "").lower()
+                if "frr" in dname_lower or "linux" in dname_lower:
+                    device.vendor = "frr"
+                elif "juniper" in dname_lower or "junos" in dname_lower:
+                    device.vendor = "juniper"
+                elif "cisco" in dname_lower:
+                    device.vendor = "cisco"
+
                 if not device.vendor:
                     # Smart fallback based on protocol context or text
                     text_lower = (intent.original_text or "").lower()
                     if "juniper" in text_lower or "junos" in text_lower:
                         device.vendor = "juniper"
+                    elif "frr" in text_lower or "linux" in text_lower or "quagga" in text_lower:
+                        device.vendor = "frr"
                     else:
                         device.vendor = "cisco"
 
                 if not device.os_type:
-                    device.os_type = "junos" if device.vendor == "juniper" else "ios-xe"
+                    if device.vendor == "juniper":
+                        device.os_type = "junos"
+                    elif device.vendor == "frr":
+                        device.os_type = "linux-frr"
+                    else:
+                        device.os_type = "ios-xe"
 
                 if not device.os_version:
-                    device.os_version = "21.4" if device.vendor == "juniper" else "17.6"
+                    if device.vendor == "juniper":
+                        device.os_version = "21.4"
+                    elif device.vendor == "frr":
+                        device.os_version = "10.0"
+                    else:
+                        device.os_version = "17.6"
 
 
 if __name__ == "__main__":

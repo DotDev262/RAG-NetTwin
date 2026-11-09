@@ -179,7 +179,7 @@ class InventoryResolver:
             Requires NAPALM_USERNAME and NAPALM_PASSWORD environment variables.
             Optionally NAPALM_PORT can be set (default 22).
         """
-        import napalm  # type: ignore
+        import napalm
 
         # Determine driver from hostname suffix or default to 'ios'
         # .j suffix typically indicates Juniper
