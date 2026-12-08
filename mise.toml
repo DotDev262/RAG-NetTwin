@@ -16,3 +16,15 @@ run = [
   "uv run python paper-analysis/statistical_analysis.py",
   "uv run python paper-analysis/generate_paper_figures.py"
 ]
+
+[tasks."check:type"]
+description = "Run static type checking across source and tests via Astral ty"
+run = "uvx --from ty ty check src tests"
+
+[tasks."test"]
+description = "Run test suite via pytest"
+run = "uv run pytest"
+
+[tasks."check"]
+description = "Run full quality check: type checks (ty) followed by unit tests (pytest)"
+depends = ["check:type", "test"]

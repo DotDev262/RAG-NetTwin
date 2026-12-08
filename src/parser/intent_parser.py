@@ -260,7 +260,8 @@ RULES:
                         recovered = BatchStructuredIntent(intents=[StructuredIntent(**item) for item in data])
                     elif isinstance(data, dict) and "intents" in data:
                         recovered = BatchStructuredIntent(**data)
-                    logger.info(f"Successfully recovered {len(recovered.intents)} intents from failed_generation.")
+                    if recovered is not None:
+                        logger.info(f"Successfully recovered {len(recovered.intents)} intents from failed_generation.")
                 except Exception as parse_err:
                     logger.warning(f"Failed to recover from failed_generation: {parse_err}")
             if recovered:
@@ -504,7 +505,33 @@ Populate the 'requirements' list with any relevant constraints.
         )
 
         chain = prompt | self.structured_llm
-        intent = cast(StructuredIntent, chain.invoke({"input": text}))
+        try:
+            intent = cast(StructuredIntent, chain.invoke({"input": text}))
+        except Exception as e:
+            if "tool_use_failed" in str(e) or "failed_generation" in str(e):
+                logger.warning(
+                    f"Structured tool call failed ({e}); falling back to plain JSON parsing."
+                )
+                json_prompt = ChatPromptTemplate.from_messages(
+                    [
+                        (
+                            "system",
+                            system_prompt
+                            + "\nReturn ONLY a valid JSON object matching StructuredIntent. Do NOT call any tools.",
+                        ),
+                        ("human", "{{input}}"),
+                    ],
+                    template_format="jinja2",
+                )
+                raw_resp = (json_prompt | self.llm).invoke({"input": text})
+                raw_text = getattr(raw_resp, "content", str(raw_resp)).strip()
+                if raw_text.startswith("```"):
+                    raw_text = raw_text.split("```")[1]
+                    if raw_text.startswith("json"):
+                        raw_text = raw_text[4:]
+                intent = StructuredIntent.model_validate(json.loads(raw_text.strip()))
+            else:
+                raise
 
         intent.original_text = text
         self._resolve_device_metadata(intent)

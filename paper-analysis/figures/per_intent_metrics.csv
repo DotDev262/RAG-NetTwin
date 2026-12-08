@@ -34,14 +34,14 @@ Set up an LACP etherchannel (Group 1) using Gig1/0/1 and Gig1/0/2 on Cisco,Other
 Configure NetFlow (IPFIX) to export to 10.1.1.50 on port 2055 from Cisco,Other,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Restrict console access with an execution timeout of 5 minutes on Juniper,Other,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Set up a BGP route reflector with neighbor 172.16.1.1 on Cisco,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Set up a BGP peering between Cisco AS 65001 and Juniper AS 65002,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+"Multi-vendor BGP peering (Cisco IOS-XE to Juniper JunOS in AS 65001) with prefix advertisement (192.168.10.0/24), inbound local preference setting (250), outbound AS-path prepending (appending AS 65002 twice), and community tagging (65001:100)",BGP,1.0,1.0,1.0,1.0,1.0,0.0,1.0
 "Multi-vendor OSPF topology where Area 1 is a Totally Stubby NSSA on the Cisco side, with MD5 authentication enabled using a shared keychain (ENT_SEC_KEY, key ID 1)",OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Set up OSPF on the core routers, make sure security is on, and block all web traffic",OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure multi-homed BGP peering on Cisco with two upstream providers AS 65010 and AS 65020, scrubbing incoming customer community 65001:666 and setting MED to 50 based on local-preference 200",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure OSPF multi-area topology where Area 2 is connected to backbone Area 0 via transit Area 1 using an authenticated virtual-link with router-id 2.2.2.2 and message-digest-key 1 md5 CiscoKey,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Create an extended ACL named SECURE_EDGE with overlapping rules: permit tcp any any eq 443, deny ip host 192.168.1.100 any, and permit ip 192.168.1.0 0.0.0.255 any",ACL,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure BGP route reflector in AS 65000 with cluster-id 10.0.0.1 reflecting routes to peer 10.0.0.2 with client-to-client reflection disabled,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Configure OSPF Fast Reroute LFA (Loop-Free Alternate) per-prefix protection on interface GigabitEthernet0/1 to provide sub-second backup path protection for critical core prefixes,OSPF,1.0,0.0,0.875,1.0,1.0,1.0,1.0
+Configure OSPF Fast Reroute LFA (Loop-Free Alternate) per-prefix protection on interface GigabitEthernet0/1 to provide sub-second backup path protection for critical core prefixes,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure OSPFv3 area 1 for IPv6 address-family on GigabitEthernet0/2 with link-local address fe80::1 and enable passive-interface on loopback0,OSPF,1.0,0.0,0.8333333333333334,1.0,1.0,1.0,1.0
 Configure BGP confederation identifier 65000 with confederation peers 65102 on Cisco in sub-AS 65101 peering with neighbor 10.10.1.2,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure policy-based routing with route-map PBR_POLICY to match source subnet 192.168.20.0/24 and set next-hop 10.0.0.254 to redirect traffic through firewall, applying route-map to interface GigabitEthernet0/0",Interface,1.0,0.0,1.0,1.0,1.0,1.0,1.0
@@ -51,24 +51,24 @@ Configure BGP confederation identifier 65000 with confederation peers 65102 on C
 "Configure switchport port-security on interface Ethernet0/1 for Cisco switch, setting maximum 2 secure MAC addresses, enable mac-address sticky, and set violation restrict",Interface,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure Spanning-Tree MST configuration on Cisco switch with region name REGION1, revision 1, and map VLANs 10,20 to instance 1",VLAN,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure a static blackhole route for subnet 192.0.2.0/24 to Null0 with tag 666 on Cisco, and redistribute tagged static routes into BGP AS 65001",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Set up a BGP peering between Cisco AS 65001 and Juniper AS 65002,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Configure mutual route redistribution between OSPF process 1 and BGP AS 65001 with route-maps to translate metrics and tag redistributed routes with tag 9999 to prevent routing loops,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Configure OSPF area 0 between Cisco (17.6) and Juniper (21.4) on their shared link,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+"Set up multi-vendor BGP peering between Cisco IOS-XE (AS 65001) and Juniper JunOS (AS 65002) over link 10.0.0.0/30, advertising prefix 172.16.10.0/24 with MD5 password BGPPass123",BGP,1.0,0.5,1.0,1.0,1.0,0.5,1.0
+"Configure mutual route redistribution between OSPF process 1 and BGP AS 65001 on Cisco router, setting metric 20 for redistributed routes, and peer with Juniper in AS 65002",OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+Set up multi-vendor OSPF multi-area topology connecting Cisco in Area 0 to Juniper in Area 1 with IP 10.0.12.0/30 and passive interface on Loopback0,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure cross-vendor BFD-enabled BGP session between Cisco (AS 65001, IP 10.1.1.1) and Juniper (AS 65002, IP 10.1.1.2) with min-rx 300, min-tx 300, and multiplier 3",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure BGP local-preference 300 for routes received from Juniper peer 10.0.0.2 on Cisco AS 65001, and advertise community 65001:200 to Juniper",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Set up a BGP peering between Cisco AS 65001 and Juniper AS 65002,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+"Configure cross-vendor BGP peering between Cisco AS 65001 and Juniper AS 65002 on 10.10.10.0/30, where Cisco sets outbound MED to 50 for prefix 192.168.100.0/24 and Juniper accepts routes with local-preference 150",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure multi-vendor OSPF NSSA Area 10 between Cisco and Juniper on subnet 10.1.10.0/30 with Cisco acting as NSSA ABR injecting a default route into Area 10,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Set up multi-vendor dual-stack OSPFv3 peering between Cisco and Juniper on link 2001:db8:10::/64 in Area 0 with Cisco link-local fe80::1 and Juniper fe80::2,OSPF,0.0,0.0,0.0,1.0,1.0,1.0,1.0
-Set up a BGP peering between Cisco AS 65001 and Juniper AS 65002,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+Set up multi-vendor dual-stack OSPFv3 peering between Cisco and Juniper on link 2001:db8:10::/64 in Area 0 with Cisco link-local fe80::1 and Juniper fe80::2,OSPF,1.0,0.0,0.0,1.0,1.0,1.0,1.0
+"Set up eBGP peering between Cisco AS 65001 and Juniper AS 65002 on shared link 10.0.0.0/30, where Cisco applies route-map PREPEND_OUT to prepend AS 65001 three times on outbound advertisements",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Create a point-to-point GRE tunnel between Cisco (10.0.0.1) and Juniper (10.0.0.2) with tunnel subnet 172.16.99.0/30 and run OSPF Area 0 over the tunnel,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-"Configure BGP route flap damping on Cisco peering with Juniper AS 65002, setting half-life 15 minutes, reuse threshold 750, and suppress threshold 2000",BGP,1.0,0.0,0.8,1.0,1.0,1.0,1.0
-"Configure cross-vendor BFD-enabled BGP session between Cisco (AS 65001, IP 10.1.1.1) and Juniper (AS 65002, IP 10.1.1.2) with min-rx 300, min-tx 300, and multiplier 3",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+"Configure BGP route flap damping on Cisco peering with Juniper AS 65002, setting half-life 15 minutes, reuse threshold 750, and suppress threshold 2000",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
+Configure BGP session between Cisco AS 65001 and Juniper AS 65002 with strict inbound prefix-list on Juniper permitting only 192.168.0.0/16 and more specifics up to /24,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure shared GigabitEthernet link between Cisco and Juniper with MTU 9000 for jumbo frame transport on subnet 10.200.1.0/30 and enable OSPF Area 0 without MTU mismatch ignore,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure FRRouting (FRR) Linux router interface eth0 with IP 10.50.1.1/24 and enable OSPF Area 0 with router-id 10.50.1.1,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure BGP on FRRouting (FRR) Linux router in AS 65003 peering with neighbor 10.50.1.2 in AS 65001 advertising network 172.16.50.0/24,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure FRRouting (FRR) OSPF Area 0 on eth1 with MD5 authentication key-id 1 and password FRRPass123,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 Configure route-map RM_PREPEND on FRRouting (FRR) to match IP prefix-list PL_LOCAL and set as-path prepend 65003 65003 for outbound BGP advertisements,BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
-Configure static default route on FRRouting (FRR) via gateway 10.50.1.254 and redistribute static routes into OSPF process with metric 20,OSPF,0.0,0.0,0.0,1.0,1.0,1.0,1.0
+Configure static default route on FRRouting (FRR) via gateway 10.50.1.254 and redistribute static routes into OSPF process with metric 20,OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Set up tri-vendor OSPF Area 0 backbone interconnecting Cisco (10.100.1.1/30), FRRouting Linux (10.100.1.2/30 on eth0, 10.100.2.1/30 on eth1), and Juniper (10.100.2.2/30) with uniform hello-interval 10 and dead-interval 40",OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure tri-vendor BGP peering mesh where Cisco (AS 65001) peers with FRRouting (AS 65003) on 10.1.1.0/30 and FRRouting peers with Juniper (AS 65002) on 10.2.2.0/30, with FRRouting acting as transit AS advertising AS-Path",BGP,1.0,0.0,1.0,1.0,1.0,1.0,1.0
 "Configure tri-vendor route redistribution where Cisco redistributes OSPF into BGP AS 65001, FRRouting exchanges BGP routes with Cisco and Juniper, and Juniper imports prefixes into routing-instance RI_CORE",OSPF,1.0,0.0,1.0,1.0,1.0,1.0,1.0

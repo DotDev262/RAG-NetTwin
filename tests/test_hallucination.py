@@ -361,6 +361,7 @@ def test_flexible_syntax_regex():
     # Complete mismatch returns diagnostic
     matched, err = detector.verify_syntax_regex("fabric path compute-route", patterns)
     assert matched is False
+    assert err is not None
     assert "REGEX_MISMATCH" in err
 
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 import ipaddress
 import re
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 import networkx as nx
 from pydantic import BaseModel, Field
 
@@ -147,13 +147,14 @@ class TopologyAwareValidator(NetworkValidator):
 
     def _parse_config_semantics(self, dev_name: str, config: str) -> Dict[str, Any]:
         """Deeply extracts semantic parameters across Cisco and Juniper/VyOS configs."""
+        bgp_state: Dict[str, Any] = {"local_as": None, "neighbors": {}, "passwords": {}}
         res: Dict[str, Any] = {
             "interfaces": {},  # if_name -> {ip, mask, cidr, mtu, ospf_area, ospf_hello, ospf_dead, ospf_key}
             "ospf_global_areas": set(),
             "ospf_global_hello": None,
             "ospf_global_dead": None,
             "ospf_global_keys": set(),
-            "bgp": {"local_as": None, "neighbors": {}, "passwords": {}},
+            "bgp": bgp_state,
             "acls": [],  # list of {name, interface, direction}
         }
 

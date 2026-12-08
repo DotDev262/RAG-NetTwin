@@ -114,17 +114,28 @@ class StatsReporter:
             mode_counts[mode] = {"strict_pass": strict_pass_count, "n": n}
             display_mode = mode if mode == "vanilla" else f"RAG ({retrieval_mode})"
 
+            skipped_count = sum(
+                1 for d in mode_data if d.get("functional_status") == "SKIPPED"
+            )
+            skipped_fail_count = sum(
+                1 for d in mode_data if d.get("functional_status") == "SKIPPED_FAIL"
+            )
+            exec_fail_count = sum(
+                1 for d in mode_data if d.get("functional_status") == "FAIL"
+            )
+
             summary.append(
                 {
                     "Mode": display_mode,
                     "N": str(n),
+                    "GNS3 Exec N": str(len(gns3_data)),
                     "Strict SV": self.compute_wilson_ci(strict_pass_count, n),
                     "PEA (CFR)": self.compute_wilson_ci(cfr_success, n),
-                    "GNS3 CAR": f"{avg_car * 100:.1f}%",
-                    "GNS3 ISR": f"{isr_rate * 100:.1f}%"
+                    "GNS3 CAR": f"{avg_car * 100:.1f}% (N={len(gns3_data)})",
+                    "GNS3 ISR": f"{isr_rate * 100:.1f}% ({isr_pass}/{len(multi_vendor_data)})"
                     if multi_vendor_data
                     else "N/A",
-                    "Functional": self.compute_wilson_ci(functional_pass, n),
+                    "Functional": f"{self.compute_wilson_ci(functional_pass, n)} [S:{skipped_count}/SF:{skipped_fail_count}/F:{exec_fail_count}]",
                     "Hallucination": f"{(hal_count / n) * 100:.1f}%",
                 }
             )

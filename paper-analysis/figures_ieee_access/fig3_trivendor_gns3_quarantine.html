@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fig 3 - Tri-Vendor GNS3 Quarantine</title>
+<style>
+  body { margin: 0; padding: 16px; background: #fff; font-family: "Helvetica Neue", Arial, sans-serif; display: flex; justify-content: center; }
+  svg { width: 920px; height: auto; }
+  .box { fill: #ffffff; stroke: #222222; stroke-width: 1.3; rx: 5; }
+  .box-hi { fill: #ffffff; stroke: #000000; stroke-width: 1.8; rx: 5; }
+  .zone { fill: none; stroke: #666666; stroke-width: 1; stroke-dasharray: 4 3; rx: 7; }
+  .z-lbl { font-size: 9px; fill: #333333; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .t { font-size: 11px; font-weight: 700; fill: #000000; text-anchor: middle; }
+  .s { font-size: 9.5px; fill: #222222; text-anchor: middle; }
+  .edge { stroke: #000000; stroke-width: 1.3; fill: none; marker-end: url(#arrow); marker-start: url(#arrow); }
+  .down { stroke: #000000; stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <!-- Topology Zone -->
+  <rect class="zone" x="15" y="10" width="890" height="105"/>
+  <text class="z-lbl" x="27" y="26">Heterogeneous Tri-Vendor GNS3 Digital Twin Topology</text>
+
+  <rect class="box" x="35" y="38" width="220" height="64"/>
+  <text class="t" x="145" y="60">Cisco IOS-XE (IOU)</text>
+  <text class="s" x="145" y="76">AS 65001 | 10.100.1.1/30</text>
+  <text class="s" x="145" y="90">GNS3 Template: Router</text>
+
+  <rect class="box" x="350" y="38" width="220" height="64"/>
+  <text class="t" x="460" y="60">FRRouting v10.6.1</text>
+  <text class="s" x="460" y="76">AS 65003 | Alpine QEMU</text>
+  <text class="s" x="460" y="90">eth0 (.1.2) | eth1 (.2.1)</text>
+
+  <rect class="box" x="665" y="38" width="220" height="64"/>
+  <text class="t" x="775" y="60">Juniper JunOS (vSRX)</text>
+  <text class="s" x="775" y="76">AS 65002 | 10.100.2.2/30</text>
+  <text class="s" x="775" y="90">QEMU / vSRX Image</text>
+
+  <path class="edge" d="M 257 70 L 348 70"/>
+  <path class="edge" d="M 572 70 L 663 70"/>
+
+  <!-- 4-Pass Quarantine -->
+  <rect class="zone" x="15" y="130" width="890" height="75"/>
+  <text class="z-lbl" x="27" y="146">4-Pass Vendor-Quarantined Resolution &amp; AsyncTelnet Buffer Drain</text>
+
+  <rect class="box" x="35" y="156" width="195" height="38"/>
+  <text class="t" x="132" y="173">Pass 1: Exact Hostname</text>
+  <text class="s" x="132" y="187">1:1 hostname binding</text>
+
+  <rect class="box" x="255" y="156" width="195" height="38"/>
+  <text class="t" x="352" y="173">Pass 2: Strict 1:1 Vendor</text>
+  <text class="s" x="352" y="187">Isolated vendor pairing</text>
+
+  <rect class="box" x="475" y="156" width="195" height="38"/>
+  <text class="t" x="572" y="173">Pass 3: Vendor Affinity</text>
+  <text class="s" x="572" y="187">OS-family clustering</text>
+
+  <rect class="box" x="695" y="156" width="190" height="38"/>
+  <text class="t" x="790" y="173">Pass 4: Fallback</text>
+  <text class="s" x="790" y="187">Missing image &#x2192; SKIPPED</text>
+
+  <!-- Empirical Outcomes -->
+  <rect class="box-hi" x="110" y="225" width="700" height="58"/>
+  <text class="t" x="460" y="247">Empirical Tri-Vendor Outcomes (N = 4 Intents)</text>
+  <text class="s" x="460" y="266">#70 OSPF Area 0 &#x2192; PASS (CAR = 1.0)  |  #71 BGP Mesh, #72 Redistribution, #74 Prefix-List &#x2192; SKIPPED_FAIL (CAR = 0.0, Batfish REJECT)</text>
+
+  <path class="down" d="M 460 102 L 460 128"/>
+  <path class="down" d="M 460 205 L 460 223"/>
+</svg>
+</body>
+</html>

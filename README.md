@@ -2,36 +2,36 @@
 
 A research system that synthesizes network CLI configurations from natural language intents using GraphRAG, multi-vendor knowledge graphs, and three-tier validation to minimize LLM hallucinations.
 
-**Evaluated on**: Cisco IOS-XE 17.6, Juniper JunOS 21.4 (35 intents)
+**Evaluated on**: Cisco IOS-XE 17.6, Juniper JunOS, FRRouting v10.6.1 ($N = 75$ intents)
 
 ---
 
-## Key Results (N=35, 95% Bootstrap CI)
+## Key Results ($N = 75$)
 
 | Metric | Vanilla LLM | RAG-NetTwin |
 |--------|-------------|-------------|
-| Strict Syntactic Validity (SV) | 74.3% | **94.3%** [85.7%, 100.0%] |
-| Hallucination Rate (HR) | 25.7% | **2.9%** |
-| Parameter Extraction Accuracy (PEA) | 80.0% | **100.0%** |
-| GNS3 Command Accuracy Rate (CAR) | 0.0% | **82.9%** [68.6%, 94.3%] |
-| Intent Syntactic Recognition (ISR) | 0.0% | **100.0%** |
-
-**Token reduction**: 16.4x vs baseline RAG (57,533 → 3,503 tokens/query)
+| Strict Semantic Validation (SV) | 94.67% (`71/75`) | **92.00%** (`69/75`) |
+| Hallucination Rate (HR) | 25.33% (`19/75`) | **10.67%** (`8/75`) |
+| Hallucination-Free Rate | 74.67% (`56/75`) | **89.33%** (`67/75`) |
+| Parameter Extraction Accuracy (PEA / CFR) | 97.33% (`73/75`) | **97.33%** (`73/75`) |
+| GNS3 Command Acceptance Rate (CAR) | 0.00% | **90.54%** (`88.74%` exec $N=63$) |
+| GNS3 Interoperability Success Rate (ISR) | N/A | **78.57%** (`11/14`) |
+| Functional Success Score (FSC) | 0.00% (`0/75`) | **64.00%** (`48/75` PASS) |
 
 ---
 
 ## Key Features
 
-- **GraphRAG**: Hierarchical knowledge graph (1,334 nodes, 162 communities, 13.5 avg degree)
+- **GraphRAG**: Hierarchical knowledge graph (1,686 nodes, 162 Leiden communities, $k \ge 15$ God-node pruning)
 - **Mandatory Citation Refinement**: Every generated command includes a verifiable documentation citation
-- **Version-Locked Retrieval**: Filters by OS version (IOS-XE 17.6, JunOS 21.4)
-- **State-Invariant Graph Controller (v2)**: Topology graph registry with synthesis-time constraint injection and interactive conflict interception
+- **Version-Locked Retrieval**: Filters by OS version (IOS-XE 17.6, JunOS, FRRouting v10.6.1)
+- **State-Invariant Graph Controller (SIGC)**: Topology graph registry (`config/alignment_rules_registry.json`) with synthesis-time constraint injection and interactive conflict interception
 - **Multi-Tier Validation Pipeline**:
   - **Tier 1**: Batfish static analysis (syntax validation)
   - **Tier 1.5**: Topology-Aware Validation (OSPF adjacency, BGP session, MTU, subnet continuity, ACL direction)
   - **Tier 2**: Referential Integrity (parameter-command consistency)
 - **Compile-Time LLM Rule Encoder**: Automated offline extraction of cross-vendor alignment rules from RFCs and command references (`src.rule_encoder`)
-- **Multi-Vendor**: Cisco IOS-XE, Juniper JunOS
+- **Multi-Vendor**: Cisco IOS-XE, Juniper JunOS, FRRouting (FRR)
 - **API Key Rotation**: Automatic rotation across multiple Groq API keys on rate limit
 
 ---

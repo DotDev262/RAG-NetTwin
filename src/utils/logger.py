@@ -1,6 +1,6 @@
 import logging
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +12,7 @@ class LogEntry(BaseModel):
     Strict schema for research and system logs.
     """
 
-    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat(timespec='microseconds'))
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec='microseconds'))
     level: str
     module: str
     message: str
@@ -92,7 +92,7 @@ def setup_logger(name: str, log_file: str = "rag_net.log", level=logging.INFO):
         loguru_logger.add(
             sys.stderr,
             filter=lambda record: (
-                "ciscoconfparse" not in record["name"] or record["level"].no >= 40
+                ("ciscoconfparse" not in (record["name"] or "")) or record["level"].no >= 40
             ),
         )
     except ImportError:

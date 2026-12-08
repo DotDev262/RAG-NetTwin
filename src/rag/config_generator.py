@@ -1133,14 +1133,14 @@ class ConfigGenerator:
         device_name: str,
         config: str,
         error_feedback: str,
-        vendor: str,
+        vendor: str | None,
         os_version: str | None = None,
     ) -> str:
         """
         Refines a configuration based on validation error feedback.
         """
         if os_version is None:
-            os_version = "21.4" if vendor.lower() == "juniper" else "17.6"
+            os_version = "21.4" if (vendor or "cisco").lower() == "juniper" else "17.6"
 
         # Build prompt asking LLM to fix the configuration
         prompt = ChatPromptTemplate.from_messages(
@@ -1168,7 +1168,7 @@ class ConfigGenerator:
                 "device_name": device_name,
                 "config": config,
                 "error_feedback": error_feedback,
-                "vendor": vendor,
+                "vendor": vendor or "cisco",
                 "os_version": os_version,
             }
         )

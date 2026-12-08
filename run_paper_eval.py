@@ -92,7 +92,7 @@ class PaperQualityEvaluator:
         self.gns3_lock = threading.Lock()
 
         self.gns3 = None
-        if self.run_gns3 and not self.cache_only:
+        if self.run_gns3:
             self.gns3 = GNS3Validator()
             if not self.gns3.connected:
                 logger.warning(
@@ -229,7 +229,30 @@ class PaperQualityEvaluator:
         }
 
         logger.info(f"Phase 1: Batch parsing {len(scenarios)} intents...")
-        parsed_intents = self.parser.parse_batch(scenarios)
+        try:
+            parsed_intents = self.parser.parse_batch(scenarios)
+        except Exception as batch_err:
+            logger.warning(
+                f"Batch parsing failed ({batch_err}); falling back to resilient per-intent parsing."
+            )
+            from src.schemas.intent import ActionType, StructuredIntent
+
+            parsed_intents = []
+            for s in scenarios:
+                try:
+                    parsed_intents.append(self.parser.parse(s))
+                except Exception as single_err:
+                    logger.error(f"Intent parse failed for '{s[:60]}...': {single_err}")
+                    parsed_intents.append(
+                        StructuredIntent(
+                            action=ActionType.CONFIGURE,
+                            protocol="UNKNOWN",
+                            devices=[],
+                            parameters={"_parse_error": str(single_err)},
+                            requirements=[],
+                            original_text=s,
+                        )
+                    )
 
         logger.info(
             f"Phase 2: Evaluating in parallel... (Retrieval Mode: {retrieval_mode})"
@@ -350,7 +373,30 @@ class PaperQualityEvaluator:
         }
 
         logger.info(f"Phase 1: Batch parsing {len(scenarios)} intents...")
-        parsed_intents = self.parser.parse_batch(scenarios)
+        try:
+            parsed_intents = self.parser.parse_batch(scenarios)
+        except Exception as batch_err:
+            logger.warning(
+                f"Batch parsing failed ({batch_err}); falling back to resilient per-intent parsing."
+            )
+            from src.schemas.intent import ActionType, StructuredIntent
+
+            parsed_intents = []
+            for s in scenarios:
+                try:
+                    parsed_intents.append(self.parser.parse(s))
+                except Exception as single_err:
+                    logger.error(f"Intent parse failed for '{s[:60]}...': {single_err}")
+                    parsed_intents.append(
+                        StructuredIntent(
+                            action=ActionType.CONFIGURE,
+                            protocol="UNKNOWN",
+                            devices=[],
+                            parameters={"_parse_error": str(single_err)},
+                            requirements=[],
+                            original_text=s,
+                        )
+                    )
 
         total_count = len(parsed_intents)
         logger.info(f"Phase 2: Launching Pipelined Multi-Stage Queue for {total_count} intents...")
@@ -412,6 +458,8 @@ class PaperQualityEvaluator:
 
                     stage2_queue.put((idx, intent, stage1_res))
                     progress.update(task_gen, advance=1)
+                    if not cached_rag and not self.cache_only:
+                        time.sleep(1.5)  # Pace live LLM requests to avoid Groq TPM rate limits
                     stage1_queue.task_done()
 
             # --- STAGE 2: Static Verification Worker (Batfish, Topology, Hallucination, CFR) ---
@@ -441,9 +489,18 @@ class PaperQualityEvaluator:
                             device_configs = cached_rag.get("configs", {})
                             if device_configs:
                                 try:
-                                    val_report = self.validator.validate(device_configs, intent)
+                                    norm_configs = {
+                                        dev: ParameterNormalizer.post_process_config(
+                                            cfg,
+                                            vendor="frr" if any(k in dev.lower() for k in ["frr", "linux"]) or "frr" in getattr(intent, "original_text", "").lower() else (
+                                                "juniper" if any(k in dev.lower() for k in ["juniper", "junos"]) or "set " in cfg else "cisco"
+                                            ),
+                                        )
+                                        for dev, cfg in device_configs.items()
+                                    }
+                                    val_report = self.validator.validate(norm_configs, intent)
                                     from src.validation.topology_validator import TopologyAwareValidator
-                                    topo_report = TopologyAwareValidator().validate(device_configs, intent)
+                                    topo_report = TopologyAwareValidator().validate(norm_configs, intent)
                                     res["topology_aware_validation"] = topo_report
                                     cached_rag["status"] = val_report.get("status")
                                     cached_rag["issues"] = val_report.get("issues", [])
@@ -535,6 +592,10 @@ class PaperQualityEvaluator:
                             "issues": val_report.get("issues", []),
                             "master_plan": master_plan,
                             "latency": latency,
+                            "_token_usage": rag_output.get("_token_usage", {}),
+                            "sigc_remediation_turns": len(
+                                (rag_output.get("_graph_controller_intercept") or {}).get("conflicts", [])
+                            ),
                             "hallucinations": all_hal_reports,
                             "cfr_failure": cfr_failure,
                             "retrieved_sources": [v.get("retrieved_sources", []) for k, v in rag_output.items() if not k.startswith("_")],
@@ -571,10 +632,14 @@ class PaperQualityEvaluator:
                     idx, intent, res, meta = item
                     rag_entry = res["rag_nettwin"]
                     device_configs = rag_entry.get("configs", {})
-                    processed_configs = {
-                        dev: ParameterNormalizer.post_process_config(cfg, vendor="cisco")
-                        for dev, cfg in device_configs.items()
-                    }
+                    processed_configs = {}
+                    for dev, cfg in device_configs.items():
+                        v = "cisco"
+                        if any(k in dev.lower() for k in ["juniper", "junos"]) or any(cfg.strip().startswith(p) for p in ["set ", "delete ", "protocols "]):
+                            v = "juniper"
+                        elif any(k in dev.lower() for k in ["frr", "linux"]) or "vtysh" in cfg.lower() or "ospf router-id" in cfg.lower():
+                            v = "frr"
+                        processed_configs[dev] = ParameterNormalizer.post_process_config(cfg, vendor=v)
 
                     functional_status = "SKIPPED"
                     gns3_car = 0.0
@@ -582,6 +647,7 @@ class PaperQualityEvaluator:
                     functional_errors = []
 
                     try:
+                        assert self.gns3 is not None
                         with self.gns3_lock:
                             g_res = self.gns3.validate(processed_configs, intent)
                             gns3_car = g_res.get("car", 0.0)
@@ -619,6 +685,8 @@ class PaperQualityEvaluator:
                     rag_entry["functional_errors"] = functional_errors
                     rag_entry["car"] = gns3_car
                     rag_entry["is_multi_vendor"] = is_multi_vendor
+                    if "g_res" in locals() and isinstance(g_res, dict) and "telnet_logs" in g_res:
+                        rag_entry["telnet_logs"] = g_res["telnet_logs"]
 
                     cache_key = meta.get("cache_key")
                     if cache_key:
@@ -693,12 +761,13 @@ class PaperQualityEvaluator:
 
     def _get_authorized_citations(self) -> list[str]:
         """
-        Scans graph_tmp for actual documentation filenames.
+        Scans graph_tmp for actual documentation filenames, including BASE_CLI_KNOWLEDGE.
         """
         import glob
 
         files = glob.glob("graph_tmp/*.txt")
         names = [Path(f).stem for f in files]
+        names.append("BASE_CLI_KNOWLEDGE")
         return names
 
     def evaluate_intent(self, intent, retrieval_mode: str = "tiered"):
@@ -768,7 +837,11 @@ class PaperQualityEvaluator:
                 # Apply post-processing even to cached configs to benefit from latest regex improvements
                 processed_configs = {}
                 for dev_name, config in device_configs.items():
-                    vendor = "cisco"  # Default for normalization if unknown
+                    vendor = "cisco"
+                    if any(k in dev_name.lower() for k in ["juniper", "junos"]) or any(config.strip().startswith(p) for p in ["set ", "delete ", "protocols "]):
+                        vendor = "juniper"
+                    elif any(k in dev_name.lower() for k in ["frr", "linux"]) or "vtysh" in config.lower() or "ospf router-id" in config.lower():
+                        vendor = "frr"
                     processed_configs[dev_name] = (
                         ParameterNormalizer.post_process_config(config, vendor=vendor)
                     )
@@ -885,7 +958,11 @@ class PaperQualityEvaluator:
                 val_report = self.validator.validate(device_configs, intent)
 
                 # Capture StateInvariantGraphController and Tier 1.5 Topology-Aware details
+                token_usage = rag_output.get("_token_usage", {})
                 graph_intercept = rag_output.get("_graph_controller_intercept")
+                sigc_remediation_turns = (
+                    len(graph_intercept.get("conflicts", [])) if graph_intercept else 0
+                )
                 if graph_intercept and graph_intercept.get("has_conflicts"):
                     logger.info(
                         f"[GraphController] Intercepted {len(graph_intercept.get('conflicts', []))} conflict(s) for '{intent.original_text[:50]}...'"
@@ -1057,6 +1134,8 @@ class PaperQualityEvaluator:
                 # Save trace to disk and link it
                 trace_path = self._save_deep_trace(intent, retrieval_mode, deep_trace)
                 eval_res["deep_trace_file"] = trace_path
+                eval_res["_token_usage"] = token_usage
+                eval_res["sigc_remediation_turns"] = sigc_remediation_turns
 
                 results["rag_nettwin"] = eval_res
                 with self.evaluation_lock:

@@ -4,21 +4,21 @@ RAG-NetTwin Statistical Analysis Report
 
 1. BOOTSTRAP CONFIDENCE INTERVALS (95%, N=1000)
 --------------------------------------------------
-  SV: 97.3% [93.3%, 100.0%]
-  Hallucination_Free: 100.0% [100.0%, 100.0%]
-  CAR: 96.7% [92.1%, 99.7%]
+  SV: 100.0% [100.0%, 100.0%]
+  Hallucination_Free: 98.0% [94.7%, 100.0%]
+  CAR: 98.4% [95.6%, 100.0%]
   PEA: 100.0% [100.0%, 100.0%]
   ISR: 100.0% [100.0%, 100.0%]
 
 2. WILCOXON SIGNED-RANK TESTS (vs Baseline)
 --------------------------------------------------
-  SV: p=0.0000 ***, d=2.02
-  Hallucination_Free: p=0.0000 ***, d=inf
-  CAR: p=0.0000 ***, d=8.37
+  SV: p=0.0000 ***, d=inf
+  Hallucination_Free: p=0.0000 ***, d=2.63
+  CAR: p=0.0000 ***, d=12.00
 
 3. 5-FOLD CROSS-VALIDATION (Mean ± Std)
 --------------------------------------------------
-  SV: 97.3% ± 3.3%
-  Hallucination_Free: 100.0% ± 0.0%
-  CAR: 96.7% ± 3.2%
+  SV: 100.0% ± 0.0%
+  Hallucination_Free: 98.0% ± 4.0%
+  CAR: 98.4% ± 2.6%
   PEA: 100.0% ± 0.0%

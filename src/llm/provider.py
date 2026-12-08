@@ -449,7 +449,7 @@ class LLMProvider:
             Requires llama-cpp-python and a compatible model file.
         """
         try:
-            from langchain_community.chat_models import ChatLlamaCpp  # type: ignore[import-not-found]
+            from langchain_community.chat_models import ChatLlamaCpp  # ty: ignore[import-not-found]
         except ImportError:
             raise ImportError("pip install langchain-community llama-cpp-python")
 
@@ -480,10 +480,10 @@ class LLMProvider:
             ChatOllama instance.
         """
         try:
-            from langchain_ollama import ChatOllama  # type: ignore[import-not-found]
+            from langchain_ollama import ChatOllama  # ty: ignore[import-not-found]
         except ImportError:
             try:
-                from langchain_community.chat_models import ChatOllama  # type: ignore[import-not-found, assignment]
+                from langchain_community.chat_models import ChatOllama  # ty: ignore[import-not-found]
             except ImportError:
                 raise ImportError("pip install langchain-ollama or langchain-community")
 

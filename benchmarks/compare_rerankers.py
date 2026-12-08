@@ -6,10 +6,12 @@ import shutil
 import glob
 import torch
 from pathlib import Path
+from typing import Any
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from rich.console import Console
 from rich.table import Table
 import chromadb
+from chromadb.base_types import Metadata
 from chromadb.config import Settings
 
 # Ensure project root is in sys.path
@@ -147,9 +149,9 @@ def prepare_candidates(embed_model_name, chunks_path):
 
     texts = [c["text"] for c in chunks]
     ids = [c["id"] for c in chunks]
-    metadatas = [{"vendor": c["vendor"]} for c in chunks]
+    metadatas: list[Metadata] = [{"vendor": c["vendor"]} for c in chunks]
 
-    encode_kwargs = {"task": "retrieval"} if "jina" in embed_model_name.lower() else {}
+    encode_kwargs: dict[str, Any] = {"task": "retrieval"} if "jina" in embed_model_name.lower() else {}
     embeddings = embed_model.encode(texts, normalize_embeddings=True, **encode_kwargs)
     collection.add(
         ids=ids, documents=texts, metadatas=metadatas, embeddings=embeddings.tolist()
@@ -182,7 +184,7 @@ def prepare_candidates(embed_model_name, chunks_path):
             {
                 "query": query,
                 "expected": expected,
-                "doc_texts": results["documents"][0],
+                "doc_texts": (results.get("documents") or [[]])[0],
                 "doc_ids": doc_ids,
                 "found_initially": is_found,
             }

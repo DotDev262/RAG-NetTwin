@@ -82,7 +82,11 @@
       "fast-reroute per-prefix",
       "address-family ipv6",
       "pbr is not supported",
-      "policy route-map"
+      "policy route-map",
+      "priority percent",
+      "set routing-options autonomous-system",
+      "set routing-instances",
+      "set policy-options prefix-list"
     ]
   },
   "ipv4": {

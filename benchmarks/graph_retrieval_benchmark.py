@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 import numpy as np
+from typing import Any
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
@@ -45,7 +46,7 @@ def run_graph_benchmark():
     # We use a dummy generator just for the distill_context logic
     generator = ConfigGenerator()
 
-    results = []
+    results: list[dict[str, Any]] = []
 
     for item in tqdm(BENCHMARK_QUERIES, desc="Benchmarking Retrieval"):
         query = item["q"]

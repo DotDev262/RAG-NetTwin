@@ -3,8 +3,10 @@ import json
 import numpy as np
 import time
 from pathlib import Path
+from typing import Any
 from sentence_transformers import SentenceTransformer
 import chromadb
+from chromadb.base_types import Metadata
 from chromadb.config import Settings
 from rich.console import Console
 from rich.table import Table
@@ -141,10 +143,10 @@ def run_test(model_name, chunks_path):
         batch = chunks[i : i + batch_size]
         texts = [doc_prefix + c["text"] for c in batch]
         ids = [c["id"] for c in batch]
-        metadatas = [{"vendor": c["vendor"]} for c in batch]
+        metadatas: list[Metadata] = [{"vendor": c["vendor"]} for c in batch]
 
         # Jina v5 uses 'retrieval' for both
-        encode_kwargs = {"task": "retrieval"} if "jina" in model_name.lower() else {}
+        encode_kwargs: dict[str, Any] = {"task": "retrieval"} if "jina" in model_name.lower() else {}
         embeddings = model.encode(texts, normalize_embeddings=True, **encode_kwargs)
         collection.add(
             ids=ids,
@@ -164,7 +166,7 @@ def run_test(model_name, chunks_path):
         vendor = test["vendor"]
 
         # Query: Jina v5 uses 'retrieval'
-        query_encode_kwargs = (
+        query_encode_kwargs: dict[str, Any] = (
             {"task": "retrieval"} if "jina" in model_name.lower() else {}
         )
         query_embedding = model.encode(

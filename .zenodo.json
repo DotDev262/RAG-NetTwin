@@ -1,0 +1,22 @@
+{
+  "title": "RAG-NetTwin: GraphRAG-Driven Multi-Vendor Intent-Based Networking with Closed-Loop Digital Twin Verification",
+  "description": "Reproducibility artifact for RAG-NetTwin, including the State-Invariant Graph Controller (SIGC), Tier 1.5 Topology-Aware Semantic Validator, ParameterNormalizer, alignment_rules_registry.json, N=75 evaluation harness (run_paper_eval.py), verified evaluation logs (results/paper_evaluation_tiered_latest.json), and IEEE Access figures.",
+  "upload_type": "software",
+  "license": "MIT",
+  "keywords": [
+    "Intent-Based Networking",
+    "GraphRAG",
+    "Digital Twin",
+    "GNS3",
+    "Batfish",
+    "Multi-Vendor Network Automation",
+    "Large Language Models"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Aryan-401/RAG-NetTwin",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

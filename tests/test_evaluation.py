@@ -305,6 +305,7 @@ def test_rotating_chat_groq_retries_and_rotates_on_429():
 
     def mock_rebuild():
         current_key = rotating_chat.rotator.get_current_key()
+        assert current_key is not None
         rotating_chat.client = client_mock_map[current_key]
 
     with patch.object(rotating_chat, "_rebuild_client", side_effect=mock_rebuild):

@@ -83,6 +83,10 @@ class StateInvariantGraphController:
                 logger.info(f"Loaded compile-time alignment rules registry from {p}")
             except Exception as e:
                 logger.warning(f"Failed to load alignment rules registry: {e}")
+        else:
+            logger.warning(
+                f"Alignment rules registry not found at {p}; using built-in dynamic graph checks only."
+            )
 
     def build_topology_from_intent(self, intent: StructuredIntent) -> nx.Graph:
         """
@@ -423,13 +427,14 @@ class StateInvariantGraphController:
 
     def _parse_device_state(self, config_text: str) -> Dict[str, Any]:
         """Parses basic state parameters from Cisco and Juniper/VyOS CLI text."""
+        bgp_state: Dict[str, Any] = {"local_as": None, "neighbors": {}}
         state: Dict[str, Any] = {
             "ospf_areas": set(),
             "ospf_hello": None,
             "ospf_dead": None,
             "ospf_keys": set(),
             "interface_ips": [],
-            "bgp": {"local_as": None, "neighbors": {}},
+            "bgp": bgp_state,
         }
 
         # OSPF Area

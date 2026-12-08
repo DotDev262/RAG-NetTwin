@@ -205,10 +205,12 @@ class BatfishValidator(NetworkValidator):
                     is_juniper = True
 
                 # FRR / Cumulus detection
+                intent_text = (getattr(intent, "original_text", "") or "").lower() if intent else ""
                 is_frr = (
                     "frr" in safe_hostname.lower()
                     or "frr defaults" in config_text.lower()
                     or "frr version" in config_text.lower()
+                    or any(k in intent_text for k in ["frr", "frrouting"])
                     or (
                         any("eth" in line.lower() or "enp" in line.lower() for line in config_text.splitlines())
                         and ("router ospf" in config_text.lower() or "router bgp" in config_text.lower())
@@ -235,6 +237,11 @@ class BatfishValidator(NetworkValidator):
                                 norm_lines.append(l)
                         elif l == "router ospf":
                             norm_lines.append("router ospf 1")
+                        elif l.startswith("redistribute static"):
+                            if "subnets" not in l:
+                                norm_lines.append(f" {l} subnets")
+                            else:
+                                norm_lines.append(f" {l}")
                         elif l.startswith("ip ospf area "):
                             area = l.split()[-1]
                             norm_lines.append(f" ip ospf 1 area {area}")

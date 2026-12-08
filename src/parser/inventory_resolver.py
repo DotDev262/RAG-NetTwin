@@ -188,11 +188,17 @@ class InventoryResolver:
             driver_name = "junos"
 
         # Create NAPALM driver instance
+        username = os.getenv("NAPALM_USERNAME")
+        password = os.getenv("NAPALM_PASSWORD")
+        if not username or not password:
+            raise RuntimeError(
+                "NAPALM_USERNAME and NAPALM_PASSWORD must be set to query live devices"
+            )
         driver = napalm.get_network_driver(driver_name)
         device = driver(
             hostname=hostname,
-            username=os.getenv("NAPALM_USERNAME"),
-            password=os.getenv("NAPALM_PASSWORD"),
+            username=username,
+            password=password,
             optional_args={"port": os.getenv("NAPALM_PORT", 22)},
         )
 

@@ -31,6 +31,8 @@ project_root = Path(__file__).parent.parent.parent
 from src.data_processing.pdf_extractor import extract_text_from_pdf
 from src.rag.vector_store import VectorStore
 
+from chromadb.base_types import Metadata
+
 
 class CLIExtractor:
     """
@@ -306,7 +308,7 @@ def reindex_cli_chunks():
     # Add to vector store
     if unique_chunks:
         texts = [c["text"] for c in unique_chunks]
-        metadatas = [
+        metadatas: list[Metadata] = [
             {
                 "vendor": c["vendor"],
                 "os_version": c["os_version"],

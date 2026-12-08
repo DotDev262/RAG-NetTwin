@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "description": "Static cross-vendor alignment rules for StateInvariantGraphController",
+  "rules": [
+    {
+      "id": "OSPF_AREA_MATCH",
+      "protocol": "ospf",
+      "description": "Adjacent OSPF interfaces on a shared link must belong to the same area and use matching hello/dead timers."
+    },
+    {
+      "id": "BGP_AS_PEERING",
+      "protocol": "bgp",
+      "description": "eBGP/iBGP neighbor remote-as must match the peer router local AS and share a common /30 or /31 link subnet."
+    },
+    {
+      "id": "SHARED_LINK_SUBNET",
+      "protocol": "all",
+      "description": "Directly connected multi-vendor interfaces must have non-overlapping IPs within the same subnet."
+    },
+    {
+      "id": "BFD_TIMER_SYMMETRY",
+      "protocol": "bfd",
+      "description": "Cross-vendor BFD sessions must configure compatible min-rx, min-tx, and multiplier values."
+    }
+  ]
+}

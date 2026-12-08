@@ -12,7 +12,7 @@ Usage:
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 sys.path.append(str(Path(__file__).parent.parent / "src"))
 
@@ -49,17 +49,19 @@ def main():
 
     console.print("[bold blue]Reading all chunks from ChromaDB...[/bold blue]")
     all_data = store.collection.get()
-    if not all_data or not all_data.get("ids"):
+    if not all_data.get("ids"):
         console.print("[bold red]No chunks found in ChromaDB![/bold red]")
         sys.exit(1)
 
     ids: list[str] = all_data["ids"]
-    documents: list[str] = all_data["documents"]
-    metadatas: list[dict[str, Any]] = all_data["metadatas"]
+    documents: list[str] = all_data["documents"] or []
+    metadatas: list[dict[str, Any]] = cast(
+        list[dict[str, Any]], all_data["metadatas"] or []
+    )
 
     console.print(f"Read {len(ids)} raw chunks from ChromaDB")
 
-    chunks = []
+    chunks: list[dict[str, Any]] = []
     for i in range(len(ids)):
         meta = metadatas[i] if metadatas else {}
         text = documents[i] if documents else ""

@@ -315,6 +315,114 @@ class CiscoNormalizer(BaseVendorNormalizer):
             flags=re.IGNORECASE,
         )
 
+        # 8. Normalize BGP dampening keyword syntax to positional IOS syntax:
+        #    Cisco IOS requires all 4 positional parameters: <half-life> <reuse> <suppress> <max-suppress>
+        #    'bgp dampening half-life 900 reuse 750 suppress 2000' -> 'bgp dampening 15 750 2000 60'
+        def fix_bgp_dampening(match):
+            hl = int(match.group(1))
+            if hl > 45:
+                hl = max(1, round(hl / 60))
+            reuse = match.group(2)
+            suppress = match.group(3)
+            max_sup = match.group(4)
+            if max_sup:
+                max_s = int(max_sup)
+                if max_s > 255:
+                    max_s = max(1, round(max_s / 60))
+            else:
+                max_s = min(255, max(1, hl * 4))
+            return f"bgp dampening {hl} {reuse} {suppress} {max_s}"
+
+        processed = re.sub(
+            r"\bbgp\s+dampening\s+(?:half-life\s+)?(\d+)\s+(?:reuse\s+)?(\d+)\s+(?:suppress\s+)?(\d+)(?:\s+(?:max-suppress(?:-time)?\s+)?(\d+))?",
+            fix_bgp_dampening,
+            processed,
+            flags=re.IGNORECASE,
+        )
+
+        # 9. Normalize Cisco OSPF Fast-Reroute syntax:
+        #    Under router: 'fast-reroute per-prefix ...' -> 'fast-reroute per-prefix enable prefix-priority low'
+        #    Under interface: 'ip ospf fast-reroute per-prefix ...' -> 'ip ospf fast-reroute per-prefix candidate lfa'
+        processed = re.sub(
+            r"^\s*fast-reroute\s+per-prefix(?:\s+.*)?\s*$",
+            "fast-reroute per-prefix enable prefix-priority low",
+            processed,
+            flags=re.IGNORECASE | re.MULTILINE,
+        )
+        processed = re.sub(
+            r"^\s*ip\s+ospf\s+fast-reroute\s+per-prefix(?:\s+protection)?\s*$",
+            "ip ospf fast-reroute per-prefix candidate lfa",
+            processed,
+            flags=re.IGNORECASE | re.MULTILINE,
+        )
+
+        # Deduplicate consecutive identical lines
+        dedup_lines = []
+        for line in processed.splitlines():
+            if not dedup_lines or line.strip() != dedup_lines[-1].strip() or not line.strip():
+                dedup_lines.append(line)
+        processed = "\n".join(dedup_lines)
+
+        # 10. Normalize passive-interface Loopback 0 -> passive-interface Loopback0 (no space)
+        processed = re.sub(
+            r"\b(passive-interface\s+(?:Loopback|Ethernet|FastEthernet|GigabitEthernet))\s+(\d+)\b",
+            r"\1\2",
+            processed,
+            flags=re.IGNORECASE,
+        )
+
+        # 11. Normalize Cisco GRE tunnel mode to include 'ip'
+        processed = re.sub(
+            r"^\s*tunnel\s+mode\s+gre\s*$",
+            "tunnel mode gre ip",
+            processed,
+            flags=re.IGNORECASE | re.MULTILINE,
+        )
+
+        # 12. Normalize Cisco BFD interval to include required multiplier
+        def fix_cisco_bfd(match):
+            full = match.group(0)
+            if "multiplier" not in full.lower():
+                return f"{full.strip()} multiplier 3"
+            return full
+
+        processed = re.sub(
+            r"\bbfd\s+interval\s+\d+\s+min_rx\s+\d+(?:\s+multiplier\s+\d+)?\b",
+            fix_cisco_bfd,
+            processed,
+            flags=re.IGNORECASE,
+        )
+
+        # 13. Fix extra 0.0.0.0 in static default routes
+        processed = re.sub(
+            r"\bip\s+route\s+0\.0\.0\.0\s+0\.0\.0\.0\s+0\.0\.0\.0\s+",
+            "ip route 0.0.0.0 0.0.0.0 ",
+            processed,
+            flags=re.IGNORECASE,
+        )
+
+        # 14. Fix misplaced interface OSPFv3 command under router ospf
+        lines_v6 = processed.splitlines()
+        repaired_v6 = []
+        in_ipv6_rtr_ospf = False
+        for line in lines_v6:
+            stripped = line.strip()
+            if stripped.startswith("ipv6 router ospf "):
+                in_ipv6_rtr_ospf = True
+                repaired_v6.append(line)
+            elif in_ipv6_rtr_ospf:
+                if stripped.startswith("ipv6 ospf ") and "area" in stripped:
+                    # In Cisco IOS, 'ipv6 ospf <pid> area <aid>' is an interface command, not router config mode
+                    continue
+                elif stripped and not line.startswith((" ", "\t")):
+                    in_ipv6_rtr_ospf = False
+                    repaired_v6.append(line)
+                else:
+                    repaired_v6.append(line)
+            else:
+                repaired_v6.append(line)
+        processed = "\n".join(repaired_v6)
+
         return processed
 
 
@@ -350,6 +458,13 @@ class JuniperNormalizer(BaseVendorNormalizer):
         return "\n### SYNTACTIC FORMATTING HINTS ###\n" + "\n".join(hints) + "\n"
 
     def post_process_config(self, config: str) -> str:
+        # Fix extra 0.0.0.0 in static default routes
+        config = re.sub(
+            r"\bip\s+route\s+0\.0\.0\.0\s+0\.0\.0\.0\s+0\.0\.0\.0\s+",
+            "ip route 0.0.0.0/0 ",
+            config,
+            flags=re.IGNORECASE,
+        )
         return config
 
 
@@ -387,6 +502,57 @@ class VyOSNormalizer(BaseVendorNormalizer):
         return "\n### SYNTACTIC FORMATTING HINTS ###\n" + "\n".join(hints) + "\n"
 
     def post_process_config(self, config: str) -> str:
+        # Fix extra 0.0.0.0 in static default routes
+        config = re.sub(
+            r"\bip\s+route\s+0\.0\.0\.0\s+0\.0\.0\.0\s+0\.0\.0\.0\s+",
+            "ip route 0.0.0.0/0 ",
+            config,
+            flags=re.IGNORECASE,
+        )
+        return config
+
+
+class FRRNormalizer(BaseVendorNormalizer):
+    """
+    FRRouting-specific configuration normalizer.
+    """
+
+    def normalize_ip_parameters(self, parameters: dict[str, Any]) -> str:
+        hints = []
+        for key, val in parameters.items():
+            if not isinstance(val, str):
+                continue
+
+            ipv4_match = re.search(r"(\d{1,3}(?:\.\d{1,3}){3})/(\d+)", val)
+            ipv6_match = re.search(r"([0-9a-fA-F:]+)/(\d+)", val)
+            match = ipv4_match or ipv6_match
+
+            if match:
+                ip_base = match.group(1)
+                prefix = match.group(2)
+                try:
+                    ipaddress.ip_address(ip_base)
+                    hints.append(
+                        f"For '{key}': Use CIDR notation {ip_base}/{prefix} directly."
+                    )
+                except Exception:
+                    pass
+
+        if not hints:
+            hints.append(
+                "Defaults: Use 'eth0' or 'eth1' for interfaces."
+            )
+
+        return "\n### SYNTACTIC FORMATTING HINTS ###\n" + "\n".join(hints) + "\n"
+
+    def post_process_config(self, config: str) -> str:
+        # Fix extra 0.0.0.0 in static default routes
+        config = re.sub(
+            r"\bip\s+route\s+0\.0\.0\.0\s+0\.0\.0\.0\s+0\.0\.0\.0\s+",
+            "ip route 0.0.0.0/0 ",
+            config,
+            flags=re.IGNORECASE,
+        )
         return config
 
 
@@ -397,9 +563,11 @@ class ParameterNormalizer:
     """
 
     @staticmethod
-    def _get_normalizer(vendor: str) -> BaseVendorNormalizer:
+    def _get_normalizer(vendor: str | None) -> BaseVendorNormalizer:
         vendor_clean = (vendor or "cisco").lower().strip()
-        if vendor_clean == "juniper":
+        if vendor_clean in ("frr", "linux"):
+            return FRRNormalizer()
+        elif vendor_clean == "juniper":
             return JuniperNormalizer()
         elif vendor_clean == "vyos":
             return VyOSNormalizer()
@@ -407,7 +575,7 @@ class ParameterNormalizer:
             return CiscoNormalizer()
 
     @staticmethod
-    def normalize_ip_parameters(parameters: dict[str, Any], vendor: str) -> str:
+    def normalize_ip_parameters(parameters: dict[str, Any], vendor: str | None) -> str:
         """
         Scans parameters for IP/CIDR strings and generates vendor-specific hints.
         """
@@ -415,7 +583,7 @@ class ParameterNormalizer:
         return normalizer.normalize_ip_parameters(parameters)
 
     @staticmethod
-    def post_process_config(config: str, vendor: str) -> str:
+    def post_process_config(config: str, vendor: str | None) -> str:
         """
         Final pass to fix common syntactic errors that Batfish/GNS3 reject.
         Example: Converting CIDR to Mask for Cisco static routes.

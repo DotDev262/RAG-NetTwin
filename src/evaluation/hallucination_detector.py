@@ -111,8 +111,11 @@ class HallucinationDetector:
             invalid_citations: list of completely unbound citation strings.
             diagnostics: structured logs explaining binding status or failures.
         """
+        # Authorized list includes provided IDs and general authorized names (guide titles)
         full_authorized = set(valid_source_ids or []).union(authorized_citations or [])
-        full_authorized.add("BASE_CLI_KNOWLEDGE")
+        # Only allow BASE_CLI_KNOWLEDGE if no specific valid source IDs were retrieved
+        if not full_authorized:
+            full_authorized.add("BASE_CLI_KNOWLEDGE")
 
         invalid_cites = []
         diagnostics = []
@@ -214,8 +217,9 @@ class HallucinationDetector:
 
         # Authorized list includes provided IDs and general authorized names (guide titles)
         full_authorized = set(valid_source_ids or []).union(authorized_citations or [])
-        # Add global safe sources
-        full_authorized.add("BASE_CLI_KNOWLEDGE")
+        # Only allow BASE_CLI_KNOWLEDGE if no specific valid source IDs were retrieved
+        if not full_authorized:
+            full_authorized.add("BASE_CLI_KNOWLEDGE")
 
         # Step 1: Remove citation references from config and normalize commands
         config_clean = re.sub(r"\[Ref: [^\]]+\]", "", config)
@@ -580,15 +584,63 @@ class HallucinationDetector:
             "28800",
         }
 
+        # Collect user-specified IP subnets and ASNs from intent parameters.
+        # Strict checking is applied when the intent specifically binds a device or link
+        # to a concrete subnet or ASN (e.g. cisco_ip, frr_ip, subnet, transit_as).
+        intent_strictly_specified_subnets = []
+        intent_strictly_specified_asns = set()
+
+        for k, v in intent_params.items():
+            k_low = k.lower()
+            val_str = str(v).strip()
+            # If the parameter specifically dictates an interface IP, device IP, or interconnect subnet:
+            if any(term in k_low for term in ["cisco_ip", "frr_ip", "juniper_ip", "subnet", "cisco_frr_subnet", "frr_juniper_subnet"]):
+                for cidr_match in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}(?:/\d{1,2})?\b", val_str):
+                    try:
+                        net = ipaddress.ip_network(cidr_match, strict=False)
+                        intent_strictly_specified_subnets.append(net)
+                    except (ValueError, Exception):
+                        pass
+            # If the parameter explicitly dictates a multi-vendor transit/remote ASN:
+            if any(term in k_low for term in ["transit_as", "frr_as", "juniper_as", "upstream_as"]):
+                for asn_match in re.findall(r"\b\d{4,6}\b", val_str):
+                    intent_strictly_specified_asns.add(asn_match)
+
         for val in set(ips + all_numbers):
-            # Skip if explicitly authorized or in the safe common set
-            if val in authorized_values or val in SAFE_COMMON_VALUES:
+            # Skip if explicitly authorized by intent/plan/docs
+            if val in authorized_values:
                 continue
 
-            # Heuristic: Allow small numbers (1-1024) as they are often
-            # common costs, timers, or well-known ports not in our safe set.
-            # This significantly reduces false positives for OSPF costs, etc.
-            if val.isdigit() and int(val) <= 1024:
+            # Check if this IP is allowed:
+            if "." in val:
+                # If the intent specifically dictated an interconnect subnet, but the config used a totally different subnet:
+                if intent_strictly_specified_subnets:
+                    try:
+                        ip_obj = ipaddress.ip_address(val)
+                        # Mask addresses (255.255.255.0 etc) and standard broadcast/wildcards are safe
+                        if val in SAFE_COMMON_VALUES and ("255." in val or "0.0.0." in val):
+                            continue
+                        in_req_subnet = any(ip_obj in snet for snet in intent_strictly_specified_subnets)
+                        if not in_req_subnet:
+                            unauthorized.append(val)
+                            continue
+                    except (ValueError, Exception):
+                        pass
+
+                if val in SAFE_COMMON_VALUES:
+                    continue
+            else:
+                # Check if this ASN / number is allowed:
+                # If intent explicitly dictated transit ASNs (e.g. FRR AS 65003), but config used 65002/65001:
+                if intent_strictly_specified_asns and val in ["65000", "65001", "65002", "65003"] and val not in intent_strictly_specified_asns:
+                    unauthorized.append(val)
+                    continue
+
+                if val in SAFE_COMMON_VALUES:
+                    continue
+
+            # Standard well-known ports and timers (e.g. 900 for 15-min dampening, standard metrics <= 1024)
+            if val.isdigit() and (int(val) <= 1024 or val in ["3600", "86400", "28800"]):
                 continue
 
             # Check if it's a valid host within an authorized CIDR (e.g. 10.1.10.1 in 10.1.10.0/30)
